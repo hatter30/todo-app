@@ -21,148 +21,88 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 (async()=>{
   const src=await (await fetch('index.html',{cache:'no-store'})).text();
   const core=src.split('// CORE-START')[1].split('// CORE-END')[0];
-  const C=new Function(core+'\nreturn{parseFile,parseQuery,matchQuery,appendBlock,setMarker,setScheduled,advanceRepeats,fmtToRegex,fileInfo,b64ToUtf8,utf8ToB64,applyBlame,titleLine,setTitle,addChildren,removeBlocks};')();
-  const{parseFile,parseQuery,matchQuery,appendBlock,setMarker,setScheduled,advanceRepeats,fmtToRegex,fileInfo,b64ToUtf8,utf8ToB64,applyBlame,titleLine,setTitle,addChildren,removeBlocks}=C;
+  const names=['parseDoc','docText','emptyDoc','applyOps','indexDoc','makeTask','statusPatch','nextRepeat','repeatLabel','addInterval','parseQuery','matchQuery','lsImport','lsTab','fmtToRegex','b64ToUtf8','utf8ToB64','findTask','tagText'];
+  const C=new Function(core+'\nreturn{'+names.join(',')+'};')();
+  const{parseDoc,docText,emptyDoc,applyOps,indexDoc,makeTask,statusPatch,nextRepeat,repeatLabel,addInterval,parseQuery,matchQuery,lsImport,lsTab,fmtToRegex,b64ToUtf8,utf8ToB64,findTask,tagText}=C;
 
   const R=[];
   const eq=(name,a,b)=>{const ok=JSON.stringify(a)===JSON.stringify(b);R.push({ok,name,a,b});};
-  const jre=fmtToRegex('yyyy_MM_dd');const T='2026-09-29';
+  const throws=f=>{try{f();return false;}catch(e){return true;}};
+  const T='2026-12-30';
 
-  /* parseFile */
-  const J=['- TODO [#A] 보고서 쓰기 #업무','  SCHEDULED: <2026-09-29 Tue .+1d>','\t- DOING 초안 [[프로젝트X]]','\t\t:LOGBOOK:','\t\tCLOCK: [2026-09-28 Mon 10:00]','\t\t:END:','- DONE 장보기','  DEADLINE: <2026-09-25 Fri>','- 그냥 메모','- LATER 책 읽기','  SCHEDULED: <2026-10-05 Mon 09:00 ++1w>',''].join('\n');
-  const r=parseFile('journals/2026_09_29.md',J,jre);const bs=r.blocks;
-  eq('저널 날짜',r.page.date,'2026-09-29');
-  eq('블록 수',bs.length,5);
-  eq('상태/우선순위/제목',[bs[0].marker,bs[0].pri,bs[0].title],['TODO','A','보고서 쓰기 #업무']);
-  eq('예정일/반복',[bs[0].scheduled,bs[0].repeat],['2026-09-29',true]);
-  eq('부모/레벨',[bs[1].parent===bs[0],bs[1].level],[true,1]);
-  eq('LOGBOOK 무시',bs[1].extra,[]);
-  eq('상위 참조 상속',[...bs[1].pathRefs].sort(),['2026-09-29','업무','프로젝트x'].sort());
-  eq('마감일',[bs[2].marker,bs[2].deadline,bs[2].due],['DONE','2026-09-25','2026-09-25']);
-  eq('시간 포함 예정일',[bs[4].scheduled,bs[4].repeat],['2026-10-05',true]);
-  const P=['tags:: 업무, [[집안일]]','alias:: 할일','','- TODO 설거지','  - 하위 메모'].join('\n');
-  const rp=parseFile('pages/생활___주방.md',P,jre);
-  eq('네임스페이스 이름',rp.page.name,'생활/주방');
-  eq('페이지 tags',rp.page.tags,['업무','집안일']);
-  eq('페이지 이름/tags/alias 상속',[...rp.blocks[0].pathRefs].sort(),['생활/주방','업무','집안일','할일'].sort());
-  eq('스페이스 2칸 들여쓰기',parseFile('pages/a.md','- a\n  - b\n    - c',jre).blocks.map(b=>b.level),[0,1,2]);
-  eq('코드 블록 안 - 무시',parseFile('pages/c.md','- 코드\n  ```\n  - 이건 블록 아님\n  ```\n- 다음',jre).blocks.length,2);
-  eq('저널 형식 yyyy-MM-dd',fileInfo('journals/2026-09-29.md',fmtToRegex('yyyy-MM-dd')).date,'2026-09-29');
+  /* 문서 읽고 쓰기 */
+  eq('빈 문서 왕복',parseDoc(docText(emptyDoc())),emptyDoc());
+  eq('깨진 JSON은 에러',throws(()=>parseDoc('{"version":1,')),true);
+  eq('빈 파일도 에러(덮어쓰지 않게)',throws(()=>parseDoc('')),true);
+  eq('모르는 버전은 에러',throws(()=>parseDoc('{"version":2,"tabs":[],"tasks":[]}')),true);
+  eq('base64 한글·이모지',b64ToUtf8(utf8ToB64('할 일 🙂')),'할 일 🙂');
 
-  /* query */
-  const q=(s,b)=>matchQuery(b,parseQuery(s),T);
-  const each=s=>bs.map(b=>q(s,b));
-  eq('is:open',each('is:open'),[true,true,false,false,true]);
-  eq('is:done',each('is:done'),[false,false,true,false,false]);
-  eq('is:doing',each('is:doing'),[false,true,false,false,false]);
-  eq('is:repeat',each('is:repeat'),[true,false,false,false,true]);
-  eq('due:today',each('due:today'),[true,false,false,false,false]);
-  eq('due:overdue는 완료 제외',each('due:overdue'),[false,false,false,false,false]);
-  eq('due:week',each('due:week'),[true,false,false,false,true]);
-  eq('due:+7d',each('due:+7d'),[true,false,false,false,true]);
-  eq('due:none is:task',each('due:none is:task'),[false,true,false,false,false]);
-  eq('#태그 상속',each('#업무'),[true,true,false,false,false]);
-  eq('[[페이지]]',each('[[프로젝트X]]'),[false,true,false,false,false]);
-  eq('제외 -#태그',each('is:task -#업무'),[false,false,true,false,true]);
-  eq('OR',each('is:done OR marker:later'),[false,false,true,false,true]);
-  eq('pri:a',each('pri:a'),[true,false,false,false,false]);
-  eq('단어',each('메모'),[false,false,false,true,false]);
-  eq('in:/page:',[q('in:journal',bs[0]),q('in:page',rp.blocks[0]),q('page:"생활/주방"',rp.blocks[0])],[true,true,true]);
-  eq('from:7d to:today',q('from:7d to:today',bs[0]),true);
-  eq('따옴표 값',parseQuery('page:"a b" #[[x y]]')[0].map(t=>[t.key,t.val]),[['page','a b'],['ref','x y']]);
+  /* 할 일 만들기 */
+  eq('기본 상태',makeTask('보고서 #업무',{id:'a',status:'NOW',due:T},T),{id:'a',text:'보고서 #업무',status:'NOW',due:T,created:T,edited:T});
+  eq('앞에 쓴 상태가 우선',makeTask('LATER 책',{id:'a',status:'NOW'},T).status,'LATER');
+  eq('상태 없으면 메모',makeTask('메모',{id:'a'},T),{id:'a',text:'메모',created:T,edited:T});
+  eq('날짜 없는 반복은 무시',makeTask('x',{id:'a',repeat:'++1d'},T).repeat,undefined);
 
-  /* edits */
-  eq('appendBlock 빈 파일',appendBlock('','TODO a','2026-09-30'),'- TODO a\n  SCHEDULED: <2026-09-30 Wed>\n');
-  eq('appendBlock 기존 파일',appendBlock('- x\n\n','b',null),'- x\n- b\n');
-  eq('appendBlock 빈 대시',appendBlock('-\n','b',null),'- b\n');
-  eq('setMarker DONE',setMarker(J,bs[0],'DONE').split('\n')[0],'- DONE [#A] 보고서 쓰기 #업무');
-  eq('setMarker 일반 블록으로',setMarker(J,bs[1],null).split('\n')[2],'\t- 초안 [[프로젝트X]]');
-  eq('setMarker 상태 추가',setMarker(J,bs[3],'TODO').split('\n')[8],'- TODO 그냥 메모');
-  eq('줄 밀려도 찾기',setMarker('- 새 줄\n'+J,bs[0],'DONE').split('\n')[1],'- DONE [#A] 보고서 쓰기 #업무');
-  let err='';try{setMarker('- 다른 내용',bs[0],'DONE');}catch(e){err=e.message;}
-  eq('못 찾으면 에러',!!err,true);
-  eq('예정일 변경, 반복 유지',setScheduled(J,bs[0],'2026-10-01').split('\n')[1],'  SCHEDULED: <2026-10-01 Thu .+1d>');
-  eq('예정일 변경, 시간 유지',setScheduled(J,bs[4],'2026-10-06').split('\n')[10],'  SCHEDULED: <2026-10-06 Tue 09:00 ++1w>');
-  eq('예정일 삭제',setScheduled(J,bs[4],null).split('\n').length,J.split('\n').length-1);
-  eq('예정일 추가, 드로어 앞',setScheduled(J,bs[1],'2026-10-02').split('\n').slice(2,5),['\t- DOING 초안 [[프로젝트X]]','\t  SCHEDULED: <2026-10-02 Fri>','\t\t:LOGBOOK:']);
-  eq('예정일 추가',setScheduled(J,bs[3],'2026-09-30').split('\n').slice(8,10),['- 그냥 메모','  SCHEDULED: <2026-09-30 Wed>']);
-  eq('반복 .+1d',advanceRepeats(J,bs[0],T).split('\n')[1],'  SCHEDULED: <2026-09-30 Wed .+1d>');
-  eq('반복 ++1w',advanceRepeats(J,bs[4],'2026-10-20').split('\n')[10],'  SCHEDULED: <2026-10-26 Mon 09:00 ++1w>');
-  eq('반복 +1m',advanceRepeats('- TODO x\n  SCHEDULED: <2026-01-31 Sat +1m>',{line:0,raw:'- TODO x'},T).split('\n')[1],'  SCHEDULED: <2026-03-03 Tue +1m>');
-  eq('반복 없음',advanceRepeats(J,bs[2],T),null);
-  const CR=J.replace(/\n/g,'\r\n');const rc=parseFile('journals/2026_09_29.md',CR,jre);const outCR=setMarker(CR,rc.blocks[0],'DONE');
-  eq('CRLF 유지',outCR.includes('\r\n')&&!/[^\r]\n/.test(outCR),true);
-  eq('UTF-8 base64 왕복',b64ToUtf8(utf8ToB64('한글 ✓ 🍎')),'한글 ✓ 🍎');
+  /* 반복 */
+  eq('++1w 밀린 것은 오늘 이후로',nextRepeat('2026-12-01','++1w',T),'2027-01-05');
+  eq('.+3d는 오늘부터',nextRepeat('2026-12-01','.+3d',T),'2027-01-02');
+  eq('+1m은 한 번만',nextRepeat('2026-10-15','+1m',T),'2026-11-15');
+  eq('1월 31일 + 1개월',addInterval('2027-01-31',1,'m'),'2027-02-28');
+  eq('++1m 말일이 밀리지 않음',nextRepeat('2026-10-31','++1m',T),'2026-12-31');
+  eq('윤년 2월 29일 + 1년',addInterval('2028-02-29',1,'y'),'2029-02-28');
+  eq('반복 이름',['++1d','++1w','.+3d','++2m'].map(repeatLabel),['매일','매주','3일마다','2개월마다']);
+  eq('반복 완료',statusPatch({due:T,repeat:'++1d'},'DONE',T),{status:'LATER',due:'2026-12-31',done:null});
+  eq('일반 완료',statusPatch({},'DONE',T),{status:'DONE',done:T});
+  eq('완료 해제',statusPatch({done:T},'LATER',T),{status:'LATER',done:null});
 
-  /* 글자 편집 */
-  eq('titleLine 상태 유지',titleLine('- NOW [#A] 보고서 쓰기 #업무','[#B] 보고서 마무리 #업무'),'- NOW [#B] 보고서 마무리 #업무');
-  eq('titleLine 들여쓰기 유지',titleLine('\t\t- LATER 표','표 만들기'),'\t\t- LATER 표 만들기');
-  eq('titleLine 일반 블록',titleLine('  - 메모','메모 수정'),'  - 메모 수정');
-  eq('titleLine 줄바꿈은 공백',titleLine('- NOW a','첫째\n 둘째 '),'- NOW 첫째 둘째');
-  eq('titleLine 빈 내용',[titleLine('- NOW a',''),titleLine('- a','')],['- NOW','- ']);
-  const ed=setTitle(J,bs[1],'초안 완성 [[프로젝트X]]').split('\n');
-  eq('setTitle 하위 블록, 나머지 그대로',[ed[2],ed[3],ed.length],['\t- DOING 초안 완성 [[프로젝트X]]','\t\t:LOGBOOK:',J.split('\n').length]);
-  eq('setTitle 뒤 SCHEDULED 유지',setTitle(J,bs[0],'보고서 다시').split('\n').slice(0,2),['- TODO 보고서 다시','  SCHEDULED: <2026-09-29 Tue .+1d>']);
-  const t2=setTitle(setTitle(J,bs[0],'가'),bs[1],'나').split('\n');
-  eq('여러 블록 연속 편집',[t2[0],t2[2]],['- TODO 가','\t- DOING 나']);
-  const nb={...bs[0],raw:titleLine(bs[0].raw,'가')};
-  eq('편집 후 상태 변경',setMarker(setTitle(J,bs[0],'가'),nb,'DONE').split('\n')[0],'- DONE 가');
-  let e2='';try{setTitle('- 다른 내용',bs[0],'x');}catch(e){e2=e.message;}
-  eq('setTitle 못 찾으면 에러',!!e2,true);
-  const trc=parseFile('journals/2026_09_29.md',CR,jre).blocks;const outT=setTitle(CR,trc[0],'x');
-  eq('setTitle CRLF 유지',outT.includes('\r\n')&&!/[^\r]\n/.test(outT),true);
+  /* 변경 적용 */
+  const mk=(id,text,o={})=>({id,text,created:T,edited:T,...o});
+  const D0={version:1,tabs:[{id:'t1',n:'가',q:'is:now'},{id:'t2',n:'나',q:'is:later'}],tasks:[
+    mk('a','보고서 [#A] #업무',{status:'NOW',due:T,kids:[mk('b','초안',{status:'LATER',kids:[mk('c','메모 줄')]})]}),
+    mk('d','장보기',{status:'DONE',done:'2026-12-28',edited:'2026-12-28',created:'2026-12-20'}),
+    mk('e','책 읽기 #[[내 책]]',{status:'LATER',due:'2026-12-25',repeat:'++1w'})]};
+  const before=JSON.stringify(D0);
+  const ids=d=>indexDoc(d).map(x=>x.id).join('');
+  eq('추가',ids(applyOps(D0,[{t:'add',parent:null,tasks:[mk('x','새')]}])),'abcdex');
+  eq('하위 추가',ids(applyOps(D0,[{t:'add',parent:'b',tasks:[mk('x','새')]}])),'abcxde');
+  eq('부모가 지워졌으면 맨 바깥에',ids(applyOps(D0,[{t:'del',id:'a'},{t:'add',parent:'a',tasks:[mk('x','새')]}])),'dex');
+  eq('하위째 삭제',ids(applyOps(D0,[{t:'del',id:'b'}])),'ade');
+  const st=applyOps(D0,[{t:'set',id:'a',patch:{text:'바꿈',due:null}}]).tasks[0];
+  eq('값 바꾸기, null이면 지움',[st.text,'due'in st,st.kids.length],['바꿈',false,1]);
+  eq('없는 항목 변경은 무시',applyOps(D0,[{t:'set',id:'zz',patch:{text:'?'}},{t:'del',id:'zz'}]),D0);
+  const all=[{t:'add',parent:null,tasks:[mk('x','새')]},{t:'set',id:'e',patch:{due:'2027-01-01'}},{t:'del',id:'d'},{t:'tab',tab:{id:'t3',n:'다',q:'#업무'}},{t:'taborder',ids:['t3','t2','t1']},{t:'tabdel',id:'t1'}];
+  const once=applyOps(D0,all);
+  eq('탭 추가·순서·삭제',once.tabs.map(x=>x.id),['t3','t2']);
+  eq('두 번 적용해도 같음',applyOps(once,all),once);
+  eq('원본은 그대로',JSON.stringify(D0),before);
 
-  /* 하위 블록 추가 */
-  const K='- NOW 발표 준비\n  SCHEDULED: <2026-10-02 Fri>\n\t- LATER 슬라이드\n\t\t- 표지\n\t\t  메모 줄\n\t- 리허설\n- 다른 블록\n';
-  const kb=parseFile('pages/k.md',K,jre).blocks;
-  eq('하위 블록 맨 뒤(손자 다음)에 추가',addChildren(K,kb[0],['새 일','LATER 새 할 일']).split('\n'),
-    ['- NOW 발표 준비','  SCHEDULED: <2026-10-02 Fri>','\t- LATER 슬라이드','\t\t- 표지','\t\t  메모 줄','\t- 리허설','\t- 새 일','\t- LATER 새 할 일','- 다른 블록','']);
-  eq('하위 블록 없으면 탭 한 칸, 본문 다음',addChildren(K,kb[4],['a']).split('\n').slice(6,9),['- 다른 블록','\t- a','']);
-  eq('중간 블록의 하위(손자 단계)',addChildren(K,kb[1],['뒷표지']).split('\n').slice(3,6),['\t\t- 표지','\t\t  메모 줄','\t\t- 뒷표지']);
-  eq('빈 줄은 무시',addChildren(K,kb[0],['',' ']),K);
-  const S2='- a\n  - b\n- c';
-  eq('스페이스 들여쓰기 따라감',addChildren(S2,parseFile('pages/s.md',S2,jre).blocks[1],['x']),'- a\n  - b\n    - x\n- c');
-  eq('파일 끝 개행 없음',addChildren('- a',parseFile('pages/e.md','- a',jre).blocks[0],['b']),'- a\n\t- b');
-  const K2='- a\n\n\n- b\n';
-  eq('뒤 빈 줄 앞에 넣음',addChildren(K2,parseFile('pages/e.md',K2,jre).blocks[0],['x']),'- a\n\t- x\n\n\n- b\n');
-  const KC=K.replace(/\n/g,'\r\n');const kc=addChildren(KC,parseFile('pages/k.md',KC,jre).blocks[0],['x']);
-  eq('addChildren CRLF 유지',kc.includes('\t- x\r\n')&&!/[^\r]\n/.test(kc),true);
+  /* 쿼리: a 보고서, b 초안, c 메모 줄, d 장보기, e 책 */
+  const ix=indexDoc(D0),q=s=>ix.filter(b=>matchQuery(b,parseQuery(s),T)).map(b=>b.id).join('');
+  eq('우선순위와 제목',[ix[0].pri,ix[0].title],['A','보고서 #업무']);
+  for(const[s,want]of[['is:open','abe'],['is:now','a'],['is:done','d'],['is:task','abde'],['is:note','c'],['is:repeat','e'],['marker:now,todo','abe'],
+    ['#업무','abc'],['[[내 책]]','e'],['is:task -#업무','de'],['due:today','a'],['due:overdue','e'],['due:+7d','a'],['due:week','a'],['due:none is:open','b'],['due:2026-12-25','e'],
+    ['done:7d','d'],['done:today',''],['done:any','d'],['edited:today','abce'],['-edited:today','d'],['created:2026-12-20','d'],['from:7d','abce'],['to:yesterday','d'],
+    ['pri:a','a'],['보고서','a'],['"메모 줄"','c'],['is:now OR is:done','ad'],['','']])eq('쿼리 '+(s||'(빈 값)'),q(s),want);
 
-  /* 하위 블록 삭제 */
-  const D='- NOW 발표 준비\n  SCHEDULED: <2026-10-02 Fri>\n\t- LATER 슬라이드\n\t\t- 표지\n\t\t  메모 줄\n\t- 리허설\n\t  :LOGBOOK:\n\t  :END:\n- 다른 블록\n';
-  const db=parseFile('pages/d.md',D,jre).blocks;  // 0 발표, 1 슬라이드, 2 표지, 3 리허설, 4 다른 블록
-  eq('하위째 삭제(손자, 본문 포함)',removeBlocks(D,[db[1]]),'- NOW 발표 준비\n  SCHEDULED: <2026-10-02 Fri>\n\t- 리허설\n\t  :LOGBOOK:\n\t  :END:\n- 다른 블록\n');
-  eq('손자만 삭제',removeBlocks(D,[db[2]]).split('\n').slice(2,4),['\t- LATER 슬라이드','\t- 리허설']);
-  eq('본문(LOGBOOK) 있는 마지막 하위 삭제',removeBlocks(D,[db[3]]).split('\n').slice(-3),['\t\t  메모 줄','- 다른 블록','']);
-  eq('여러 개 한 번에(순서 무관)',removeBlocks(D,[db[3],db[1]]),'- NOW 발표 준비\n  SCHEDULED: <2026-10-02 Fri>\n- 다른 블록\n');
-  eq('파일 끝 블록 삭제해도 끝 개행 유지',removeBlocks(D,[db[4]]).endsWith('\t  :END:\n'),true);
-  eq('빈 목록이면 그대로',removeBlocks(D,[]),D);
-  const dl=D.split('\n');dl.splice(2,0,'\t- 새로 생긴 줄');const moved=dl.join('\n');
-  eq('줄이 밀려도 찾아서 삭제',removeBlocks(moved,[db[3]]).includes('리허설'),false);
-  let e3='';try{removeBlocks('- 다른 파일',[db[1]]);}catch(e){e3=e.message;}
-  eq('못 찾으면 에러',!!e3,true);
-  const DC=D.replace(/\n/g,'\r\n');const dc=removeBlocks(DC,[parseFile('pages/d.md',DC,jre).blocks[1]]);
-  eq('삭제 CRLF 유지',dc.includes('\r\n')&&!/[^\r]\n/.test(dc)&&!dc.includes('슬라이드'),true);
-  eq('삭제 후 추가(같은 부모)',addChildren(removeBlocks(D,[db[1]]),db[0],['새 하위']).split('\n').slice(2,6),['\t- 리허설','\t  :LOGBOOK:','\t  :END:','\t- 새 하위']);
-
-  /* edited: (git blame) */
-  const at=iso=>new Date(iso+'T12:00:00').getTime();
-  const E=['- DONE 옛날 일','  :LOGBOOK:','  CLOCK: [2026-09-01 Tue 10:00:00]--[2026-09-01 Tue 11:00:00] =>  01:00:00','  :END:','\t- LATER 하위 블록','','- DONE 어제 한 일','  SCHEDULED: <2026-09-28 Mon>','- 메모'].join('\n');
-  const eb=parseFile('journals/2026_09_01.md',E,jre).blocks;
-  eq('블록 자기 줄 범위',eb.map(b=>[b.line,b.end]),[[0,4],[4,5],[6,8],[8,9]]);
-  eq('blame 없으면 null',eb.map(b=>b.edited),[null,null,null,null]);
-  // 1~4줄: 9/1, 5~6줄: 9/20, 7줄: 9/2, 8줄(SCHEDULED): 9/28, 9줄: 없음
-  applyBlame(eb,[[1,4,at('2026-09-01')],[5,6,at('2026-09-20')],[7,7,at('2026-09-02')],[8,8,at('2026-09-28')]]);
-  eq('블록 수정일 = 자기 줄 중 최근',eb.map(b=>b.edited),['2026-09-01','2026-09-20','2026-09-28',null]);
-  eq('하위 블록 수정은 부모에 안 섞임',eb[0].edited,'2026-09-01');
-  const qe=s=>eb.map(b=>matchQuery(b,parseQuery(s),T));
-  eq('edited:7d',qe('edited:7d'),[false,false,true,false]);
-  eq('edited:30d',qe('edited:30d'),[true,true,true,false]);
-  eq('edited:yesterday',qe('edited:yesterday'),[false,false,true,false]);
-  eq('edited:날짜',qe('edited:2026-09-20'),[false,true,false,false]);
-  eq('edited:none',qe('edited:none'),[false,false,false,true]);
-  eq('is:done edited:7d',qe('is:done edited:7d'),[false,false,true,false]);
-  eq('-edited:7d',qe('is:task -edited:7d'),[true,true,false,false]);
+  /* Logseq 가져오기 */
+  const jre=fmtToRegex('yyyy_MM_dd');
+  const J=['- 회의 #팀','\t- TODO [#A] 보고서 [[프로젝트X]]','\t  SCHEDULED: <2026-12-29 Tue 09:00 .+1d>','\t  :LOGBOOK:','\t  CLOCK: [2026-12-28 Mon 10:00]','\t  :END:','\t  본문 줄','\t\t- DONE 자료 모으기','\t\t- LATER 초안','- DONE 장보기','- 그냥 메모','- WAITING 답장','  DEADLINE: <2027-01-05 Tue>','- LATER 답장','- LATER 답장','- 코드','  ```','  - TODO 이건 아님','  ```'].join('\n');
+  const L=lsImport('journals/2026_12_20.md',J,jre,T);
+  eq('열린 할 일만',L.map(t=>t.text),['[#A] 보고서 [[프로젝트X]] #팀 (09:00)','답장 #대기','답장','답장']);
+  eq('상태',L.map(t=>t.status),['LATER','LATER','LATER','LATER']);
+  eq('날짜와 반복',[L[0].due,L[0].repeat,L[0].created,L[1].due],['2026-12-29','.+1d','2026-12-20','2027-01-05']);
+  eq('하위: 원래 위치, 본문, 하위 블록',L[0].kids.map(k=>[k.status||'',k.text]),[['','원래 위치: 회의 #팀'],['','본문 줄'],['DONE','자료 모으기'],['LATER','초안']]);
+  const lid=[];(function w(ts){for(const t of ts){lid.push(t.id);w(t.kids||[]);}})(L);
+  eq('id가 모두 다름',new Set(lid).size,lid.length);
+  eq('다시 뽑아도 같은 id',lsImport('journals/2026_12_20.md',J,jre,'2027-01-09'),L);
+  const im={t:'import',tasks:L,tabs:[{id:'t1',n:'가',q:'is:now'},{id:'t9',n:'새',q:'#팀'}],on:T};
+  const d1=applyOps(D0,[im]);
+  eq('두 번 가져와도 안 겹침',applyOps(d1,[im]),d1);
+  eq('가져온 탭도 안 겹침',d1.tabs.map(x=>x.id),['t1','t2','t9']);
+  const P=lsImport('pages/생활___주방.md','tags:: 집안일, [[내 집]]\n\n- NOW 설거지 #집안일\n',jre,T);
+  eq('페이지 이름과 tags는 태그로',P[0].text,'설거지 #집안일 #생활/주방 #[[내 집]]');
+  eq('CRLF 파일',lsImport('pages/a.md','- TODO x\r\n  SCHEDULED: <2026-12-31 Thu>\r\n',jre,T).map(t=>[t.text,t.due]),[['x #a','2026-12-31']]);
+  eq('옛 탭 쿼리',lsTab({id:'t',n:'n',q:'in:journal page:"내 집" is:now OR -page:업무',sort:'page',group:'page'}),{id:'t',n:'n',q:'#[[내 집]] is:now OR -#업무',sort:'recent',group:'created'});
 
   const bad=R.filter(x=>!x.ok);
   document.getElementById('sum').innerHTML='<span class="'+(bad.length?'bad':'ok')+'">'+(R.length-bad.length)+'/'+R.length+' 통과</span>';

@@ -52,8 +52,6 @@ button{cursor:pointer}
 .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .icon[aria-busy="true"] svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.bar{height:2px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 
 main{max-width:680px;margin:0 auto;padding:14px 18px calc(110px + env(safe-area-inset-bottom,0px))}
 .qhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -76,16 +74,14 @@ main{max-width:680px;margin:0 auto;padding:14px 18px calc(110px + env(safe-area-
 .ck{flex:none;width:22px;height:22px;margin-top:.1em;border-radius:50%;border:2px solid var(--muted);background:none;padding:0;position:relative}
 .ck.done{background:var(--done);border-color:var(--done)}
 .ck.done::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.ck.cancel{border-color:var(--done);border-style:dashed}
-.ck.doing,.ck.later{border-style:dotted}
-.ck[aria-busy="true"]{opacity:.3}
+.ck.later{border-style:dotted}
+@media (hover:hover){.row:hover .tt{color:var(--accent)}.ck:hover{border-color:var(--accent)}}
 .dot{flex:none;width:22px;display:flex;justify-content:center;padding-top:.62em}
 .dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 4px var(--soft)}
 .bt{min-width:0;flex:1;overflow-wrap:anywhere;background:none;border:0;padding:0;text-align:left;display:block}
 .isdone .tt{color:var(--done);text-decoration:line-through}
 .mk{font-size:.74rem;font-weight:600;color:var(--accent);margin-right:6px}
 .pri{font-size:.72rem;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:6px;color:var(--muted)}
-.ex{color:var(--muted);font-size:.9rem;white-space:pre-wrap;display:block}
 .meta{font-size:.8rem;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
 .due{font-weight:500}
 .due.over{color:var(--danger)}
@@ -148,6 +144,8 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
 .field label{display:block;font-weight:500;margin-bottom:4px}
 .field small{display:block;color:var(--muted);font-size:.82rem;margin-top:4px}
 .guide{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.9rem;margin-bottom:22px}
+.guide p{margin:6px 0 12px;color:var(--muted)}
+.guide .linkbtn{margin-left:12px}
 .guide ol{margin:6px 0 0;padding-left:20px}
 .help{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:.88rem;margin:22px 0}
 .help summary{font-weight:500}
@@ -159,7 +157,7 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast.err{background:var(--danger);color:#fff}
-@media (prefers-reduced-motion:reduce){#toast,.bar i{transition:none}.icon[aria-busy="true"] svg{animation:none}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}.icon[aria-busy="true"] svg{animation:none}}
 </style>
 </head>
 <body>
@@ -172,7 +170,6 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
       <button class="icon" id="gearBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
     </div>
   </div>
-  <div class="bar"><i id="barI"></i></div>
 </header>
 
 <main>
@@ -184,30 +181,30 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
 
   <section id="v-settings" hidden>
     <div class="guide">
-      <strong>토큰 만들기</strong>
+      <strong>연결하기</strong>
       <ol>
-        <li>GitHub 설정 → Developer settings → Fine-grained tokens → Generate new token</li>
-        <li>Repository access에서 Logseq 레포 하나만 선택</li>
-        <li>Permissions → Contents를 Read and write로</li>
+        <li>GitHub에서 할 일 전용 <b>비공개</b> 레포를 하나 만들어요. 비어 있어도 돼요</li>
+        <li>GitHub 설정 → Developer settings → Fine-grained tokens에서 토큰을 만들어요</li>
+        <li>Repository access에서 그 레포만 고르고, Permissions → Contents를 Read and write로</li>
       </ol>
-      토큰은 이 기기 브라우저에만 저장되고 GitHub 외에는 보내지 않아요.
+      PC와 아이폰에서 같은 레포를 입력하면 할 일과 탭이 같아져요. 토큰은 이 기기 브라우저에만 저장되고 GitHub 외에는 보내지 않아요.
     </div>
     <div class="field"><label for="sToken">토큰</label><input id="sToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div>
     <div class="field"><label for="sRepo">레포</label><input id="sRepo" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아이디/레포이름"></div>
-    <div class="field"><label for="sBranch">브랜치</label><input id="sBranch" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="비우면 기본 브랜치"></div>
-    <div class="field"><label for="sFmt">저널 파일 이름 형식</label><input id="sFmt" type="text" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <small>Logseq config.edn의 :journal/file-name-format과 같게. 기본값 yyyy_MM_dd</small></div>
-    <div class="field"><label for="sRange">받아올 저널 기간(일)</label><input id="sRange" type="number" inputmode="numeric" min="0">
-      <small>0이면 전체. 365로 하면 최근 1년 저널과 모든 페이지만 받아요</small></div>
     <button type="button" id="saveS" class="primary">저장하고 동기화</button>
+
+    <div class="guide" id="impBox" style="margin-top:22px" hidden>
+      <strong>Logseq에서 가져오기</strong>
+      <p id="impMsg" role="status"></p>
+      <button type="button" class="ghost" id="impFind">미완료 할 일 찾기</button><button type="button" class="primary" id="impGo" hidden>가져오기</button><button type="button" class="linkbtn" id="impForget">옛 연결 정보 지우기</button>
+    </div>
 
     <details class="help" open>
       <summary>쿼리 문법</summary>
       <dl id="helpDl"></dl>
     </details>
 
-    <button type="button" id="clearCache" class="danger-link">받은 파일 모두 지우기</button><br>
-    <button type="button" id="clearAll" class="danger-link">토큰, 탭, 설정까지 모두 지우기</button>
+    <button type="button" id="clearAll" class="danger-link">이 기기에서 연결 끊기</button>
   </section>
 </main>
 
@@ -217,16 +214,16 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
 
 <!-- quick add -->
 <div class="sheet" id="shAdd" role="dialog" aria-modal="true" aria-labelledby="addH" hidden>
-  <h3 id="addH">오늘 저널에 추가</h3>
+  <h3 id="addH">할 일 추가</h3>
   <textarea id="cap" placeholder="한 줄에 하나씩 적어요" aria-label="추가할 내용"></textarea>
-  <label class="lb">하위 블록 <span class="hint">(마지막 줄 아래에 붙어요)</span></label>
+  <label class="lb">하위 항목 <span class="hint">(마지막 줄 아래에 붙어요)</span></label>
   <div class="kids" id="addKids"></div>
-  <button type="button" class="linkbtn" id="addKidQ">+ 하위 블록</button>
+  <button type="button" class="linkbtn" id="addKidQ">+ 하위 항목</button>
   <label class="lb">상태</label>
   <div class="seg" id="addMarker">
     <button type="button" data-m="NOW">NOW</button>
     <button type="button" data-m="LATER">LATER</button>
-    <button type="button" data-m="">일반 블록</button>
+    <button type="button" data-m="">메모</button>
   </div>
   <label class="lb">날짜</label>
   <div class="seg" id="addDate">
@@ -236,6 +233,14 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
     <button type="button" data-d="nextmon">다음 주 월요일</button>
     <label class="pick"><button type="button" tabindex="-1" id="addPickLbl">날짜 선택</button><input type="date" id="addPick" aria-label="날짜 선택"></label>
   </div>
+  <label class="lb">반복</label>
+  <div class="seg" id="addRepeat">
+    <button type="button" data-r="">없음</button>
+    <button type="button" data-r="++1d">매일</button>
+    <button type="button" data-r="++1w">매주</button>
+    <button type="button" data-r="++1m">매월</button>
+    <button type="button" data-r="++1y">매년</button>
+  </div>
   <div class="opts">
     <label class="switch" id="tagWrap" hidden><input type="checkbox" id="addTags" checked><span id="tagLbl"></span></label>
   </div>
@@ -244,16 +249,16 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
   </div>
 </div>
 
-<!-- block actions -->
+<!-- item actions -->
 <div class="sheet" id="shAct" role="dialog" aria-modal="true" aria-labelledby="actH" hidden>
-  <h3 id="actH" hidden>블록</h3>
+  <h3 id="actH" hidden>할 일</h3>
   <div id="actEdit"></div>
   <label class="lb">상태</label>
   <div class="seg" id="actMarker">
     <button type="button" data-m="NOW">NOW</button>
     <button type="button" data-m="LATER">LATER</button>
     <button type="button" data-m="DONE">DONE</button>
-    <button type="button" data-m="">일반 블록</button>
+    <button type="button" data-m="">메모</button>
   </div>
   <label class="lb">예정일</label>
   <div class="seg" id="actDate">
@@ -263,11 +268,18 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
     <label class="pick"><button type="button" tabindex="-1">날짜 선택</button><input type="date" id="actPick" aria-label="날짜 선택"></label>
     <button type="button" data-d="none">없애기</button>
   </div>
+  <label class="lb">반복</label>
+  <div class="seg" id="actRepeat">
+    <button type="button" data-r="">없음</button>
+    <button type="button" data-r="++1d">매일</button>
+    <button type="button" data-r="++1w">매주</button>
+    <button type="button" data-r="++1m">매월</button>
+    <button type="button" data-r="++1y">매년</button>
+  </div>
   <div class="sheet-foot">
-    <button type="button" class="linkbtn" id="actPage">이 페이지 전체 보기</button>
     <div class="r"><button type="button" class="ghost" data-close>닫기</button><button type="button" class="primary" id="actSave" disabled>저장</button></div>
   </div>
-  <button type="button" class="danger-link" id="actDel">이 블록 삭제</button>
+  <button type="button" class="danger-link" id="actDel">이 항목 삭제</button>
 </div>
 
 <!-- tab editor -->
@@ -281,9 +293,9 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
   <div class="preview" id="tPrev"></div>
   <div class="two">
     <div><label class="lb" for="tSort">정렬</label>
-      <select class="sel" id="tSort"><option value="due">날짜 빠른 순</option><option value="recent">최근 저널 순</option><option value="pri">우선순위 순</option><option value="page">페이지 순</option></select></div>
+      <select class="sel" id="tSort"><option value="due">날짜 빠른 순</option><option value="recent">최근 만든 순</option><option value="edited">최근 고친 순</option><option value="pri">우선순위 순</option></select></div>
     <div><label class="lb" for="tGroup">묶기</label>
-      <select class="sel" id="tGroup"><option value="none">묶지 않음</option><option value="due">날짜별</option><option value="status">상태별</option><option value="page">페이지별</option></select></div>
+      <select class="sel" id="tGroup"><option value="none">묶지 않음</option><option value="due">날짜별</option><option value="status">상태별</option><option value="created">만든 날짜별</option></select></div>
   </div>
   <div class="sheet-foot">
     <div id="tOrder"><button type="button" class="linkbtn" id="tLeft">← 앞으로</button> <button type="button" class="linkbtn" id="tRight">뒤로 →</button></div>
@@ -296,129 +308,140 @@ input[type=search],input[type=text],input[type=password],input[type=number]{
 
 <script>
 // CORE-START
-const MARKER_LIST=['TODO','DOING','LATER','NOW','DONE','CANCELED','CANCELLED','WAITING','IN-PROGRESS'];
-const MARKER_RE=new RegExp('^('+MARKER_LIST.join('|')+')(?:\\s+|$)');
-const OPEN=new Set(['TODO','DOING','LATER','NOW','WAITING','IN-PROGRESS']);
-const DOING=new Set(['DOING','NOW','IN-PROGRESS']);
-const CLOSED=new Set(['DONE','CANCELED','CANCELLED']);
-const PROP_RE=/^([A-Za-z0-9_\-]+)::\s*(.*)$/;
-const BLOCK_START=/^[ \t]*-(?:[ \t]|$)/;
-const DOW_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-let UID=0;
+const DOING=new Set(['NOW']);
+const OPEN=new Set(['NOW','LATER']);
+const PREFIX={NOW:'NOW',DOING:'NOW',LATER:'LATER',TODO:'LATER',DONE:'DONE'};
+const PREFIX_RE=/^(NOW|DOING|LATER|TODO|DONE)(?:\s+|$)/;
+const TAG_SRC='#\\[\\[([^\\[\\]]+)\\]\\]|\\[\\[([^\\[\\]]+)\\]\\]|(?:^|\\s)#([^\\s#\\[\\],.!?;:"\'()<>]+)';
 
 function b64ToUtf8(b64){const bin=atob(b64.replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
 function utf8ToB64(str){const u=new TextEncoder().encode(str);let bin='';for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(bin);}
 
+/* dates */
 function pad(n){return String(n).padStart(2,'0');}
 function isoOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function todayISO(){return isoOf(new Date());}
 function toDate(iso){const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d);}
 function addDays(iso,n){const d=toDate(iso);d.setDate(d.getDate()+n);return isoOf(d);}
-function addInterval(iso,n,u){const d=toDate(iso);
-  if(u==='d')d.setDate(d.getDate()+n);else if(u==='w')d.setDate(d.getDate()+7*n);
-  else if(u==='m')d.setMonth(d.getMonth()+n);else if(u==='y')d.setFullYear(d.getFullYear()+n);return isoOf(d);}
+// 달·년 더하기는 없는 날짜(2월 30일 등)면 그 달 마지막 날로
+function addInterval(iso,n,u){
+  if(u==='d')return addDays(iso,n);
+  if(u==='w')return addDays(iso,7*n);
+  const[y,m,d]=iso.split('-').map(Number);const k=u==='y'?12*n:n;
+  const last=new Date(y,m-1+k+1,0).getDate();
+  return isoOf(new Date(y,m-1+k,Math.min(d,last)));
+}
 function nextMonday(iso){const d=toDate(iso);const k=(8-d.getDay())%7||7;return addDays(iso,k);}
-function orgDate(iso){return iso+' '+DOW_EN[toDate(iso).getDay()];}
-function fmtToRegex(fmt){
-  let s=fmt.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  s=s.replace('yyyy','(?<y>\\d{4})').replace('MM','(?<m>\\d{2})').replace('dd','(?<d>\\d{2})');
-  return new RegExp('^'+s+'$');
+const REPEAT_RE=/^(\.\+|\+\+|\+)([1-9]\d*)([dwmy])$/;
+// .+ 는 오늘부터, ++ 는 원래 날짜 간격을 지키며 오늘 이후로, + 는 한 번만
+function nextRepeat(due,repeat,today){
+  const m=(repeat||'').match(REPEAT_RE);if(!m||!due)return null;
+  const n=+m[2],u=m[3];
+  if(m[1]==='.+')return addInterval(today,n,u);
+  if(m[1]==='+')return addInterval(due,n,u);
+  let k=1,d=addInterval(due,n,u);
+  while(d<=today)d=addInterval(due,n*(++k),u);
+  return d;
 }
-function formatDate(iso,fmt){const[y,m,d]=iso.split('-');return fmt.replace('yyyy',y).replace('MM',m).replace('dd',d);}
+function repeatLabel(r){
+  const m=(r||'').match(REPEAT_RE);if(!m)return'';
+  const n=+m[2];if(n===1)return{d:'매일',w:'매주',m:'매월',y:'매년'}[m[3]];
+  return n+{d:'일',w:'주',m:'개월',y:'년'}[m[3]]+'마다';
+}
 
-function fileInfo(path,jre){
-  const base=path.replace(/^.*\//,'').replace(/\.md$/i,'');
-  if(path.startsWith('journals/')){
-    const m=base.match(jre);
-    if(m){const iso=m.groups.y+'-'+m.groups.m+'-'+m.groups.d;return{isJournal:true,date:iso,name:iso};}
-    return{isJournal:true,date:null,name:base};
+/* document: {version, tabs:[{id,n,q,sort,group}], tasks:[{id,text,status,due,repeat,created,edited,done,kids}]} */
+function emptyDoc(){return{version:1,tabs:[],tasks:[]};}
+function parseDoc(text){
+  let d;try{d=JSON.parse(text);}catch(e){d=null;}
+  if(!d||typeof d!=='object'||d.version!==1||!Array.isArray(d.tasks)||!Array.isArray(d.tabs))
+    throw new Error('tasks.json을 읽을 수 없어요. 파일을 지키려고 저장을 멈췄어요.');
+  return d;
+}
+function docText(d){return JSON.stringify(d,null,1)+'\n';}
+let SEQ=0;
+function newId(){return Date.now().toString(36)+(SEQ++).toString(36)+Math.random().toString(36).slice(2,7);}
+function oneLine(s){return String(s).replace(/\s*[\r\n]+\s*/g,' ').trim();}
+function splitPrefix(line,fallback){
+  const t=oneLine(line),m=t.match(PREFIX_RE);
+  return m?{status:PREFIX[m[1]],text:t.slice(m[0].length)}:{status:fallback||null,text:t};
+}
+function makeTask(line,o,today){
+  const p=splitPrefix(line,o.status);
+  const t={id:o.id||newId(),text:p.text};
+  if(p.status)t.status=p.status;
+  if(o.due)t.due=o.due;
+  if(o.due&&o.repeat)t.repeat=o.repeat;
+  t.created=today;t.edited=today;
+  if(p.status==='DONE')t.done=today;
+  if(o.kids&&o.kids.length)t.kids=o.kids;
+  return t;
+}
+function statusPatch(t,status,today){
+  if(status==='DONE'){
+    const nd=nextRepeat(t.due,t.repeat,today);
+    return nd?{status:'LATER',due:nd,done:null}:{status:'DONE',done:t.done||today};
   }
-  let name=base.replace(/___/g,'/');try{name=decodeURIComponent(name);}catch(e){}
-  return{isJournal:false,date:null,name};
+  return{status:status||null,done:null};
 }
-function splitList(v){
-  if(!v)return[];
-  return v.split(',').map(s=>s.trim().replace(/^#?\[\[|\]\]$/g,'').replace(/^#/,'').trim().toLowerCase()).filter(Boolean);
-}
-function fenceToggle(t){return t.startsWith('```')&&(t.split('```').length-1)%2===1;}
-function extractRefs(text,set){
-  let m;const r1=/\[\[([^\[\]]+)\]\]/g;while((m=r1.exec(text)))set.add(m[1].trim().toLowerCase());
-  const r2=/(?:^|\s)#([^\s#\[\],.!?;:"'()<>]+)/g;while((m=r2.exec(text)))set.add(m[1].toLowerCase());
-}
-
-function finalize(b){
-  let c=b.first;
-  const mk=c.match(MARKER_RE);b.marker=mk?mk[1]:null;if(mk)c=c.slice(mk[0].length);
-  const pm=c.match(/\[#([ABC])\]\s*/);b.pri=pm?pm[1]:null;if(pm)c=c.replace(pm[0],'');
-  b.props={};b.extra=[];b.scheduled=null;b.deadline=null;b.repeat=false;b.edited=null;
-  const fp=!b.marker&&c.match(PROP_RE);
-  if(fp){b.props[fp[1].toLowerCase()]=fp[2];c='';}
-  b.title=c.trim();
-  let drawer=false,propsOnly=!!fp||(b.title===''&&!b.marker);
-  for(const l of b.body){
-    if(/^:[A-Za-z_\-]+:$/.test(l)&&l!==':END:'){drawer=true;continue;}
-    if(l===':END:'){drawer=false;continue;}
-    if(drawer)continue;
-    const s=l.match(/SCHEDULED:\s*<(\d{4}-\d{2}-\d{2})/),d=l.match(/DEADLINE:\s*<(\d{4}-\d{2}-\d{2})/);
-    if(s||d){if(s)b.scheduled=s[1];if(d)b.deadline=d[1];if(/[.+]?\+\d+[hdwmy]>/.test(l))b.repeat=true;continue;}
-    const p=l.match(PROP_RE);if(p){b.props[p[1].toLowerCase()]=p[2];continue;}
-    if(l!=='')propsOnly=false;
-    b.extra.push(l);
+function findTask(tasks,id){
+  for(let i=0;i<tasks.length;i++){
+    if(tasks[i].id===id)return{list:tasks,i,task:tasks[i]};
+    const r=tasks[i].kids&&findTask(tasks[i].kids,id);if(r)return r;
   }
-  if(b.title)propsOnly=false;
-  b.propsOnly=propsOnly&&Object.keys(b.props).length>0;
-  b.refs=new Set();
-  extractRefs(b.title+'\n'+b.extra.join('\n'),b.refs);
-  for(const k of['tags','alias'])splitList(b.props[k]).forEach(x=>b.refs.add(x));
-  b.due=[b.scheduled,b.deadline].filter(Boolean).sort()[0]||null;
-  b.search=(b.title+' '+b.extra.join(' ')).toLowerCase();
+  return null;
 }
-
-function parseFile(path,text,jre){
-  const info=fileInfo(path,jre);
-  const page={path,name:info.name,isJournal:info.isJournal,date:info.date,props:{},tags:[],aliases:[]};
-  const lines=text.split(/\r?\n/);
-  const blocks=[],stack=[];let cur=null,inCode=false;
-  for(let i=0;i<lines.length;i++){
-    const line=lines[i];
-    const m=inCode?null:line.match(/^([ \t]*)-(?:[ \t]+(.*)|[ \t]*)$/);
-    if(m){
-      const ws=m[1];
-      const level=(ws.match(/\t/g)||[]).length+Math.floor(ws.replace(/\t/g,'').length/2);
-      while(stack.length&&stack[stack.length-1].level>=level)stack.pop();
-      cur={id:++UID,page,line:i,raw:line,level,parent:stack.length?stack[stack.length-1]:null,first:(m[2]||'').trim(),body:[],end:i+1};
-      blocks.push(cur);stack.push(cur);
-      if(fenceToggle(cur.first))inCode=!inCode;
-    }else{
-      const t=line.trim();
-      if(cur){if(t!==''||inCode){cur.body.push(t);cur.end=i+1;}if(fenceToggle(t))inCode=!inCode;}
-      else if(t){const p=t.match(PROP_RE);if(p)page.props[p[1].toLowerCase()]=p[2];}
+/* 변경(op)을 적용한 새 문서를 돌려준다. 같은 op를 두 번 적용해도 결과가 같다. */
+function applyOps(doc,ops){
+  const d=JSON.parse(JSON.stringify(doc));
+  const addTo=(list,tasks)=>{for(const t of tasks)if(!findTask(d.tasks,t.id))list.push(JSON.parse(JSON.stringify(t)));};
+  for(const o of ops){
+    if(o.t==='add'){
+      const p=o.parent&&findTask(d.tasks,o.parent);
+      addTo(p?(p.task.kids=p.task.kids||[]):d.tasks,o.tasks);
+    }else if(o.t==='set'){
+      const r=findTask(d.tasks,o.id);if(!r)continue;
+      for(const k in o.patch){if(o.patch[k]===null)delete r.task[k];else r.task[k]=o.patch[k];}
+    }else if(o.t==='del'){
+      const r=findTask(d.tasks,o.id);if(!r)continue;
+      r.list.splice(r.i,1);
+    }else if(o.t==='tab'){
+      const i=d.tabs.findIndex(x=>x.id===o.tab.id);if(i<0)d.tabs.push(o.tab);else d.tabs[i]=o.tab;
+    }else if(o.t==='tabdel'){
+      d.tabs=d.tabs.filter(x=>x.id!==o.id);
+    }else if(o.t==='taborder'){
+      const at=x=>{const i=o.ids.indexOf(x.id);return i<0?1e9:i;};
+      d.tabs.sort((a,b)=>at(a)-at(b));
+    }else if(o.t==='import'){
+      addTo(d.tasks,o.tasks);
+      for(const t of o.tabs)if(!d.tabs.some(x=>x.id===t.id||(x.n===t.n&&x.q===t.q)))d.tabs.push(t);
+      d.imported=o.on;
     }
   }
-  blocks.forEach(finalize);
-  if(blocks[0]&&blocks[0].propsOnly&&!blocks[0].parent){blocks[0].pre=true;Object.assign(page.props,blocks[0].props);}
-  if(page.props.title)page.name=page.props.title.trim();
-  page.lname=page.name.toLowerCase();
-  page.tags=splitList(page.props.tags);page.aliases=splitList(page.props.alias);
-  const base=[page.lname,...page.tags,...page.aliases];
-  for(const b of blocks){
-    b.pathRefs=new Set(b.parent?b.parent.pathRefs:base);
-    b.refs.forEach(r=>b.pathRefs.add(r));
-  }
-  return{page,blocks};
+  return d;
 }
-/* git blame 범위 [[시작줄, 끝줄(1부터, 포함), ms]] → 블록 자기 줄(b.line~b.end) 중 가장 최근 날짜 */
-function applyBlame(blocks,ranges){
-  const ts=[];
-  for(const[s,e,t]of ranges)for(let i=s;i<=e;i++)ts[i-1]=t;
-  for(const b of blocks){
-    let m=0;for(let i=b.line;i<b.end;i++)if(ts[i]>m)m=ts[i];
-    b.edited=m?isoOf(new Date(m)):null;
-  }
+function extractTags(text){
+  const s=new Set(),re=new RegExp(TAG_SRC,'g');let m;
+  while((m=re.exec(text)))s.add((m[1]||m[2]||m[3]).trim().toLowerCase());
+  return s;
+}
+/* 화면과 쿼리에서 쓰는 납작한 목록. 하위 항목은 부모 바로 뒤에 온다. */
+function indexDoc(doc){
+  const out=[];
+  const walk=(tasks,parent,level)=>{for(const t of tasks){
+    const pm=t.text.match(/\[#([ABC])\]\s*/);
+    const b={id:t.id,task:t,parent,level,order:out.length,text:t.text,title:pm?t.text.replace(pm[0],'').trim():t.text,pri:pm?pm[1]:null,
+      status:t.status||null,due:t.due||null,repeat:t.repeat||null,created:t.created||null,edited:t.edited||null,done:t.done||null};
+    b.search=b.title.toLowerCase();
+    b.tags=extractTags(t.text);if(parent)parent.tags.forEach(x=>b.tags.add(x));
+    out.push(b);
+    if(t.kids)walk(t.kids,b,level+1);
+  }};
+  walk(doc.tasks,null,0);
+  return out;
 }
 
 /* query */
-const QKEYS=new Set(['is','marker','ref','tag','page','in','from','to','due','pri','edited']);
+const QKEYS=new Set(['is','marker','ref','tag','from','to','created','done','due','pri','edited']);
 function parseTerms(q){
   const toks=q.match(/-?(?:[a-zA-Z]+:)?(?:"[^"]*"|#?\[\[[^\]]*\]\]|\S+)/g)||[];
   const terms=[];
@@ -429,10 +452,10 @@ function parseTerms(q){
     if(km&&QKEYS.has(km[1].toLowerCase())){key=km[1].toLowerCase();val=km[2];}
     val=val.replace(/^"|"$/g,'');
     if(!key){
-      if(/^#?\[\[.*\]\]$/.test(val)){key='ref';val=val.replace(/^#?\[\[|\]\]$/g,'');}
-      else if(/^#./.test(val)){key='ref';val=val.slice(1);}
+      if(/^#?\[\[.*\]\]$/.test(val)){key='tag';val=val.replace(/^#?\[\[|\]\]$/g,'');}
+      else if(/^#./.test(val)){key='tag';val=val.slice(1);}
       else key='text';
-    }else if(key==='tag'||key==='ref'){key='ref';val=val.replace(/^#?\[\[|\]\]$/g,'').replace(/^#/,'');}
+    }else if(key==='tag'||key==='ref'){key='tag';val=val.replace(/^#?\[\[|\]\]$/g,'').replace(/^#/,'');}
     val=val.trim();
     if(val)terms.push({key,val:val.toLowerCase(),raw:val,neg});
   }
@@ -448,355 +471,266 @@ function relDate(v,today){
   if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
   return null;
 }
+// 지난 날짜용: today, 날짜 하나, 7d(그날부터 지금까지), any, none
+function matchPast(x,v,today){
+  if(v==='any')return!!x;
+  if(v==='none')return!x;
+  const d=relDate(v,today);if(!d)return true;
+  return/^\d+d$/.test(v)?!!x&&x>=d:x===d;
+}
 function matchTerm(b,t,today){
-  const v=t.val,mk=b.marker;
+  const v=t.val,st=b.status;
   switch(t.key){
     case'text':return b.search.includes(v);
-    case'ref':return b.pathRefs.has(v);
-    case'page':return b.page.lname.includes(v);
+    case'tag':return b.tags.has(v);
     case'is':
-      if(v==='open'||v==='todo')return!!mk&&OPEN.has(mk);
-      if(v==='done')return!!mk&&CLOSED.has(mk);
-      if(v==='doing')return!!mk&&DOING.has(mk);
-      if(v==='task')return!!mk;
-      if(v==='repeat')return b.repeat;
-      return!!mk&&mk.toLowerCase()===v;
-    case'marker':return!!mk&&v.split(',').includes(mk.toLowerCase());
-    case'in':return v.startsWith('j')?b.page.isJournal:!b.page.isJournal;
-    case'from':{const d=relDate(v,today);return d?!!b.page.date&&b.page.date>=d:true;}
-    case'to':{const d=relDate(v,today);return d?!!b.page.date&&b.page.date<=d:true;}
+      if(v==='open'||v==='todo')return OPEN.has(st);
+      if(v==='doing')return st==='NOW';
+      if(v==='task')return!!st;
+      if(v==='note')return!st;
+      if(v==='repeat')return!!b.repeat;
+      return!!st&&st.toLowerCase()===v;
+    case'marker':return!!st&&v.split(',').some(x=>(PREFIX[x.trim().toUpperCase()]||'')===st);
     case'due':{
-      if(v==='overdue')return!!b.due&&b.due<today&&!!mk&&OPEN.has(mk);
-      if(v==='week')return!!b.due&&b.due>=today&&b.due<=addDays(today,7);
       if(v==='any')return!!b.due;
       if(v==='none')return!b.due;
-      const m=v.match(/^\+(\d+)d$/);if(m)return!!b.due&&b.due>=today&&b.due<=addDays(today,+m[1]);
-      const d=relDate(v,today);return d?b.due===d:true;
-    }
-    case'pri':return b.pri===v.toUpperCase();
-    case'edited':{
-      if(v==='any')return!!b.edited;
-      if(v==='none')return!b.edited;
+      if(!b.due)return false;
+      if(v==='overdue')return b.due<today&&OPEN.has(st);
+      if(v==='week')return b.due>=today&&b.due<=addDays(today,7);
       const d=relDate(v,today);if(!d)return true;
-      return/^\d+d$/.test(v)?!!b.edited&&b.edited>=d:b.edited===d;
+      return/^\+\d+d$/.test(v)?b.due>=today&&b.due<=d:b.due===d;
     }
+    case'from':{const d=relDate(v,today);return!d||(!!b.created&&b.created>=d);}
+    case'to':{const d=relDate(v,today);return!d||(!!b.created&&b.created<=d);}
+    case'created':case'edited':case'done':return matchPast(b[t.key],v,today);
+    case'pri':return b.pri===v.toUpperCase();
   }
   return true;
 }
 function matchAll(b,terms,today){for(const t of terms){if(matchTerm(b,t,today)===t.neg)return false;}return true;}
 function matchQuery(b,groups,today){for(const g of groups)if(matchAll(b,g,today))return true;return false;}
 
-/* file edits */
-function splitEol(text){const eol=text.includes('\r\n')?'\r\n':'\n';return[text.split(eol),eol];}
-function findLine(ls,b){
-  const i=ls[b.line]===b.raw?b.line:ls.indexOf(b.raw);
-  if(i<0)throw new Error('이 블록이 다른 기기에서 바뀌었어요. 동기화한 뒤 다시 해보세요.');
-  return i;
+/* ---- Logseq에서 가져오기 (읽기만 함) ---- */
+const L_MARK={NOW:'NOW',DOING:'NOW','IN-PROGRESS':'NOW',TODO:'LATER',LATER:'LATER',WAITING:'LATER',DONE:'DONE',CANCELED:'DONE',CANCELLED:'DONE'};
+const L_MARK_RE=new RegExp('^('+Object.keys(L_MARK).join('|')+')(?:\\s+|$)');
+const L_PROP_RE=/^([A-Za-z0-9_\-]+)::\s*(.*)$/;
+function fmtToRegex(fmt){
+  let s=fmt.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  s=s.replace('yyyy','(?<y>\\d{4})').replace('MM','(?<m>\\d{2})').replace('dd','(?<d>\\d{2})');
+  return new RegExp('^'+s+'$');
 }
-function blockEnd(ls,i){let e=i+1;while(e<ls.length&&!BLOCK_START.test(ls[e]))e++;return e;}
-function appendBlock(text,content,sched){
-  const t=text.replace(/\s+$/,'');
-  const add='- '+content+(sched?'\n  SCHEDULED: <'+orgDate(sched)+'>':'');
-  return(t===''||t==='-'?'':t+'\n')+add+'\n';
+function lsFileInfo(path,jre){
+  const base=path.replace(/^.*\//,'').replace(/\.md$/i,'');
+  if(path.startsWith('journals/')){const m=base.match(jre);return{journal:true,date:m?m.groups.y+'-'+m.groups.m+'-'+m.groups.d:null,name:base};}
+  let name=base.replace(/___/g,'/');try{name=decodeURIComponent(name);}catch(e){}
+  return{journal:false,date:null,name};
 }
-function setMarker(text,b,nm){
-  const[ls,eol]=splitEol(text);const i=findLine(ls,b);
-  const m=ls[i].match(/^([ \t]*-)(?:[ \t]+(.*))?$/);
-  let rest=m[2]||'';const mk=rest.match(MARKER_RE);if(mk)rest=rest.slice(mk[0].length);
-  ls[i]=m[1]+' '+(nm?nm+(rest?' ':''):'')+rest;
-  return ls.join(eol);
-}
-// 블록 첫 줄에서 들여쓰기·대시·상태는 두고 나머지 글자만 바꾼다. 줄바꿈은 공백으로.
-function titleLine(raw,title){
-  const m=raw.match(/^([ \t]*-)(?:[ \t]+(.*))?$/);
-  const mk=(m[2]||'').match(MARKER_RE);
-  const t=title.replace(/\s*[\r\n]+\s*/g,' ').trim();
-  return m[1]+' '+(mk?mk[1]+(t?' ':''):'')+t;
-}
-function setTitle(text,b,title){
-  const[ls,eol]=splitEol(text);const i=findLine(ls,b);
-  ls[i]=titleLine(ls[i],title);
-  return ls.join(eol);
-}
-// b의 마지막 하위 블록(손자 포함) 다음 줄에 직계 하위 블록을 붙인다. 들여쓰기는 기존 하위 블록을 따르고, 없으면 탭 한 칸.
-function indentLevel(ws){return(ws.match(/\t/g)||[]).length+Math.floor(ws.replace(/\t/g,'').length/2);}
-// i줄 블록과 그 하위 블록(손자 포함)이 끝나는 줄(제외). 끝의 빈 줄은 포함하지 않는다.
-function subtreeEnd(ls,i){
-  const bl=indentLevel(ls[i].match(/^[ \t]*/)[0]);
-  let end=blockEnd(ls,i);
-  while(end<ls.length){
-    const m=ls[end].match(/^([ \t]*)-(?:[ \t]|$)/);
-    if(!m||indentLevel(m[1])<=bl)break;
-    end=blockEnd(ls,end);
+function fenceToggle(t){return t.startsWith('```')&&(t.split('```').length-1)%2===1;}
+function tagText(x){return/[\s,.!?;:"'()<>#\[\]]/.test(x)?'#[['+x+']]':'#'+x;}
+function hashId(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  return'l'+(a>>>0).toString(36)+(b>>>0).toString(36);}
+function lsBlocks(text){
+  const blocks=[],stack=[],page={};let cur=null,code=false,drawer=false;
+  for(const line of text.split(/\r?\n/)){
+    const m=code?null:line.match(/^([ \t]*)-(?:[ \t]+(.*)|[ \t]*)$/);
+    if(m){
+      const ws=m[1],level=(ws.match(/\t/g)||[]).length+Math.floor(ws.replace(/\t/g,'').length/2);
+      while(stack.length&&stack[stack.length-1].level>=level)stack.pop();
+      cur={level,parent:stack[stack.length-1]||null,first:(m[2]||'').trim(),body:[],kids:[],props:{},sched:null,dead:null,repeat:null};
+      if(cur.parent)cur.parent.kids.push(cur);
+      blocks.push(cur);stack.push(cur);drawer=false;
+      if(fenceToggle(cur.first))code=!code;
+      const p=cur.first.match(L_PROP_RE);if(p){cur.props[p[1].toLowerCase()]=p[2];cur.first='';if(blocks.length===1)page[p[1].toLowerCase()]=p[2];}
+      continue;
+    }
+    const t=line.trim();
+    if(!cur){const p=t.match(L_PROP_RE);if(p)page[p[1].toLowerCase()]=p[2];continue;}
+    if(fenceToggle(t)){code=!code;cur.body.push(t);continue;}
+    if(code){cur.body.push(t);continue;}
+    if(t===':END:'){drawer=false;continue;}
+    if(/^:[A-Za-z_\-]+:$/.test(t)){drawer=true;continue;}
+    if(drawer||!t)continue;
+    const re=/(SCHEDULED|DEADLINE):\s*<(\d{4}-\d{2}-\d{2})([^>]*)>/g;let s,hit=false;
+    while((s=re.exec(t))){
+      hit=true;cur[s[1]==='SCHEDULED'?'sched':'dead']=s[2];
+      const r=s[3].match(/(?:\.\+|\+\+|\+)[1-9]\d*[dwmy]/);if(r)cur.repeat=r[0];
+      const h=s[3].match(/\d{1,2}:\d{2}/);if(h)cur.time=h[0];
+    }
+    if(hit)continue;
+    const p=t.match(L_PROP_RE);
+    if(p){cur.props[p[1].toLowerCase()]=p[2];if(blocks.length===1&&!cur.first)page[p[1].toLowerCase()]=p[2];continue;}
+    cur.body.push(t);
   }
-  while(end>i+1&&ls[end-1].trim()==='')end--;
-  return end;
-}
-function addChildren(text,b,items){
-  const add=items.map(t=>t.replace(/\s*[\r\n]+\s*/g,' ').trim()).filter(Boolean);
-  if(!add.length)return text;
-  const[ls,eol]=splitEol(text);const i=findLine(ls,b);
-  const base=ls[i].match(/^[ \t]*/)[0],bl=indentLevel(base);
-  const end=subtreeEnd(ls,i);
-  let kid=null;
-  for(let j=i+1;j<end&&kid===null;j++){const m=ls[j].match(/^([ \t]*)-(?:[ \t]|$)/);if(m&&indentLevel(m[1])===bl+1)kid=m[1];}
-  if(kid===null)kid=base+(base&&!base.includes('\t')?'  ':'\t');
-  ls.splice(end,0,...add.map(t=>kid+'- '+t));
-  return ls.join(eol);
-}
-// 블록들을 하위 블록째 지운다. 아래쪽부터 지워서 줄 번호가 밀리지 않게 한다.
-function removeBlocks(text,bs){
-  if(!bs.length)return text;
-  const[ls,eol]=splitEol(text);
-  for(const b of[...bs].sort((x,y)=>y.line-x.line)){const i=findLine(ls,b);ls.splice(i,subtreeEnd(ls,i)-i);}
-  return ls.join(eol);
-}
-function setScheduled(text,b,iso){
-  const[ls,eol]=splitEol(text);const i=findLine(ls,b);
-  const indent=ls[i].match(/^[ \t]*/)[0]+'  ';
-  const end=blockEnd(ls,i);
-  let rest='',at=-1;
-  for(let j=end-1;j>i;j--){
-    const mm=ls[j].match(/SCHEDULED:\s*<\d{4}-\d{2}-\d{2}([^>]*)>/);
-    if(!mm)continue;
-    rest=mm[1].replace(/^\s*[A-Za-z]{3}/,'');at=j;
-    const nl=ls[j].replace(/\s*SCHEDULED:\s*<[^>]*>/,'');
-    if(nl.trim()==='')ls.splice(j,1);else{ls[j]=nl;at=j+1;}
+  for(const b of blocks){
+    const m=b.first.match(L_MARK_RE);b.marker=m?m[1]:null;b.text=m?b.first.slice(m[0].length).trim():b.first;
   }
-  if(iso){
-    let pos=at;
-    if(pos<0){pos=blockEnd(ls,i);for(let j=i+1;j<pos;j++){if(/^\s*:[A-Za-z_\-]+:\s*$/.test(ls[j])){pos=j;break;}}}
-    ls.splice(pos,0,indent+'SCHEDULED: <'+orgDate(iso)+rest+'>');
-  }
-  return ls.join(eol);
+  return{blocks,page};
 }
-function advanceRepeats(text,b,today){
-  const[ls,eol]=splitEol(text);const i=findLine(ls,b);const end=blockEnd(ls,i);
-  let changed=false;
-  for(let j=i+1;j<end;j++){
-    ls[j]=ls[j].replace(/(SCHEDULED|DEADLINE):\s*<(\d{4}-\d{2}-\d{2})([^>]*?)\s(\.\+|\+\+|\+)(\d+)([dwmy])>/g,(m,k,date,mid,type,n,u)=>{
-      n=+n;if(!n)return m;let nd;
-      if(type==='.+')nd=addInterval(today,n,u);
-      else if(type==='++'){nd=addInterval(date,n,u);while(nd<=today)nd=addInterval(nd,n,u);}
-      else nd=addInterval(date,n,u);
-      changed=true;
-      return k+': <'+nd+mid.replace(/^\s*[A-Za-z]{3}/,' '+DOW_EN[toDate(nd).getDay()])+' '+type+n+u+'>';
-    });
+function splitList(v){return(v||'').split(',').map(s=>s.trim().replace(/^#?\[\[|\]\]$/g,'').replace(/^#/,'').trim()).filter(Boolean);}
+/* 파일 하나에서 열린 할 일(가장 바깥 것)을 하위 항목째 뽑는다. id는 내용으로 정해서 다시 가져와도 겹치지 않는다. */
+function lsImport(path,text,jre,today){
+  const info=lsFileInfo(path,jre),{blocks,page}=lsBlocks(text),seen={};
+  const day=info.date||today,out=[];
+  const isOpen=b=>!!b.marker&&L_MARK[b.marker]!=='DONE';
+  const id=k=>{const n=seen[k]=(seen[k]||0)+1;return hashId(path+'\n'+k+'\n'+n);};
+  const conv=(b,extraTags,from)=>{
+    let t=b.text;
+    if(b.marker==='WAITING')extraTags=[...extraTags,'대기'];
+    extraTags=[...extraTags,...splitList(b.props.tags)];
+    const has=extractTags(t);
+    for(const x of extraTags)if(!has.has(x.toLowerCase())){has.add(x.toLowerCase());t+=' '+tagText(x);}
+    if(b.time)t+=' ('+b.time+')';
+    const o={id:id(b.first),text:t.trim()||'(내용 없음)'},st=b.marker?L_MARK[b.marker]:null;
+    if(st)o.status=st;
+    const due=[b.sched,b.dead].filter(Boolean).sort()[0];
+    if(due){o.due=due;if(b.repeat)o.repeat=b.repeat;}
+    o.created=o.edited=day;
+    if(st==='DONE')o.done=day;
+    const memo=s=>({id:id('memo '+b.first+'\n'+s),text:s,created:day,edited:day});
+    const kids=[];
+    if(from)kids.push(memo('원래 위치: '+from));
+    if(b.sched&&b.dead&&b.sched!==b.dead)kids.push(memo('예정 '+b.sched+', 마감 '+b.dead));
+    for(const l of b.body)if(l)kids.push(memo(l));
+    for(const k of b.kids)if(k.text||k.marker||k.kids.length||k.body.length)kids.push(conv(k,[],''));
+    if(kids.length)o.kids=kids;
+    return o;
+  };
+  const base=info.journal?[]:[(page.title||info.name).trim(),...splitList(page.tags)];
+  for(const b of blocks){
+    if(!isOpen(b))continue;
+    let inside=false;const tags=[...base];
+    for(let p=b.parent;p;p=p.parent){if(isOpen(p))inside=true;extractTags(p.text).forEach(x=>tags.push(x));splitList(p.props.tags).forEach(x=>tags.push(x));}
+    if(inside)continue;
+    out.push(conv(b,tags,b.parent?b.parent.text:''));
   }
-  return changed?ls.join(eol):null;
+  return out;
+}
+/* 옛 탭: page:는 태그로, in:은 뺀다 */
+function lsTab(t){
+  const q=t.q.split(/\s+OR\s+/).map(g=>g
+    .replace(/(^|\s)(-?)page:(?:"([^"]*)"|(\S+))/gi,(m,s,n,a,b)=>s+n+tagText(a||b))
+    .replace(/(^|\s)-?in:\S+/gi,'$1').replace(/\s+/g,' ').trim()).filter(Boolean).join(' OR ');
+  return{id:t.id,n:t.n,q:q||'is:open',sort:t.sort==='page'?'recent':t.sort||'due',group:t.group==='page'?'created':t.group||'none'};
 }
 // CORE-END
 
 /* ---------- storage ---------- */
-const LS_KEY='lqtodo.v1';
-const BLANK={token:'',repo:'',branch:'',fmt:'yyyy_MM_dd',range:0,lastSync:0,tabs:[],cur:null};
-function loadLS(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'{}');}catch(e){return{};}}
-let S=Object.assign({},BLANK,loadLS());
-function saveLS(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+const FILE='tasks.json';
+const LS_KEY='pocket.v1',PEND_KEY='pocket.pend.v1';
+const BLANK={token:'',repo:'',cur:null,lastSync:0};
+function readLS(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
+function writeLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let S=Object.assign({},BLANK,readLS(LS_KEY,{}));
+function saveLS(){writeLS(LS_KEY,S);}
 
-const DB={db:null,
-  open(){return new Promise(res=>{try{const q=indexedDB.open('lqtodo',1);
-    q.onupgradeneeded=()=>q.result.createObjectStore('files',{keyPath:'path'});
-    q.onsuccess=()=>{this.db=q.result;res();};q.onerror=()=>res();}catch(e){res();}});},
-  req(mode,fn){return new Promise(res=>{if(!this.db)return res(null);try{const r=fn(this.db.transaction('files',mode).objectStore('files'));
-    r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}});},
-  all(){return this.req('readonly',s=>s.getAll());},
-  put(v){return this.req('readwrite',s=>s.put(v));},
-  del(k){return this.req('readwrite',s=>s.delete(k));},
-  clear(){return this.req('readwrite',s=>s.clear());}
-};
+function openDB(name,store,opt){return new Promise(res=>{try{const q=indexedDB.open(name,1);
+  q.onupgradeneeded=()=>q.result.createObjectStore(store,opt);
+  q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);}catch(e){res(null);}});}
+function dbReq(db,store,mode,fn){return new Promise(res=>{if(!db)return res(null);try{const r=fn(db.transaction(store,mode).objectStore(store));
+  r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}});}
+let CACHE=null;
+function saveBase(){return dbReq(CACHE,'kv','readwrite',s=>s.put({sha:SHA,doc:BASE},'base'));}
 
 /* ---------- state ---------- */
 const $=s=>document.querySelector(s);
-const FILES=new Map();
-let IDX={blocks:[],byPath:new Map(),byId:new Map()};
-let BRANCH=S.branch||'';
-let VIEW='list';            // list | settings
-let TMP=null;               // {q} temporary search
+let BASE=emptyDoc(),SHA=null;   // GitHub에 있는 마지막으로 확인한 문서
+let PEND=readLS(PEND_KEY,[]);   // 아직 저장하지 못한 변경
+let DOC=BASE;                   // BASE + PEND. 화면은 항상 이걸 본다
+let ITEMS=[],BYID=new Map();
+let VIEW='list';                // list | settings
+let TMP=null;                   // {q} 임시 검색
 let LIMIT=150;
-let syncing=false;
+let busy=false,again=false,failed='';
 
 function ready(){return!!(S.token&&/^[^\/\s]+\/[^\/\s]+$/.test(S.repo));}
-function repoPath(){const[o,r]=S.repo.split('/');return'/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r);}
-function encPath(p){return p.split('/').map(encodeURIComponent).join('/');}
-function journalPath(iso){return'journals/'+formatDate(iso,S.fmt||'yyyy_MM_dd')+'.md';}
-function curTab(){return S.tabs.find(t=>t.id===S.cur)||null;}
-function activeQuery(){return TMP?TMP:curTab();}
+function repoPath(repo){const[o,r]=repo.split('/');return'/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r);}
+function curTab(){return DOC.tabs.find(t=>t.id===S.cur)||DOC.tabs[0]||null;}
+function activeQuery(){return TMP||curTab();}
 
-async function gh(path,opts={}){
-  const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+S.token,'X-GitHub-Api-Version':'2022-11-28'};
+async function gh(path,opts={},token=S.token){
+  const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'};
   if(opts.body)headers['Content-Type']='application/json';
   const r=await fetch('https://api.github.com'+path,{...opts,headers,cache:'no-store'});
-  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;
-    e.remaining=r.headers.get('x-ratelimit-remaining');try{e.detail=(await r.json()).message;}catch(x){}throw e;}
-  return r.json();
-}
-async function gql(query,variables){
-  const r=await fetch('https://api.github.com/graphql',{method:'POST',cache:'no-store',
-    headers:{Authorization:'Bearer '+S.token,'Content-Type':'application/json'},body:JSON.stringify({query,variables})});
-  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e;}
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;e.remaining=r.headers.get('x-ratelimit-remaining');throw e;}
   return r.json();
 }
 function errMsg(e){
   if(e&&e.status===401)return'토큰이 올바르지 않거나 만료됐어요. 설정에서 다시 입력하세요.';
   if(e&&e.status===403)return e.remaining==='0'?'GitHub 요청 한도에 걸렸어요. 한 시간 뒤 다시 해보세요.':'권한이 없어요. 토큰의 Contents 권한과 레포 선택을 확인하세요.';
-  if(e&&e.status===404)return'레포나 브랜치를 찾을 수 없어요. 이름과 토큰 권한을 확인하세요.';
-  if(e&&e.status===409)return'다른 곳에서 동시에 바뀌었어요. 다시 해보세요.';
+  if(e&&e.status===404)return'레포를 찾을 수 없어요. 이름과 토큰 권한을 확인하세요.';
+  if(e&&(e.status===409||e.status===422))return'다른 곳에서 동시에 바뀌었어요. 잠시 뒤 다시 저장해요.';
   if(e instanceof TypeError)return'네트워크에 연결할 수 없어요.';
   return(e&&e.message)||'알 수 없는 오류가 났어요.';
 }
-async function ensureBranch(){if(!BRANCH){const repo=await gh(repoPath());BRANCH=repo.default_branch;}return BRANCH;}
 async function pool(items,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const it=items[i++];await fn(it);}}));}
 
 /* ---------- index ---------- */
 function rebuild(){
-  const jre=fmtToRegex(S.fmt||'yyyy_MM_dd');
-  const blocks=[],byPath=new Map(),byId=new Map();
-  for(const f of FILES.values()){
-    const r=parseFile(f.path,f.text,jre);byPath.set(f.path,r);
-    if(f.blame&&f.blame.sha===f.sha)applyBlame(r.blocks,f.blame.ranges);
-    for(const b of r.blocks){blocks.push(b);byId.set(b.id,b);}
-  }
-  IDX={blocks,byPath,byId};
+  DOC=applyOps(BASE,PEND);
+  ITEMS=indexDoc(DOC);BYID=new Map(ITEMS.map(b=>[b.id,b]));
   renderAll();
 }
-function visible(b){return!b.pre&&!!(b.title||b.extra.length||b.marker);}
 function runQuery(q){
   const groups=parseQuery(q||'');if(!groups.length)return[];
   const today=todayISO();
-  return IDX.blocks.filter(b=>visible(b)&&matchQuery(b,groups,today));
+  return ITEMS.filter(b=>matchQuery(b,groups,today));
 }
 
 /* ---------- sync & write ---------- */
-// 줄별 마지막 수정 시각(git blame). 파일 10개씩 GraphQL 한 번. 받은 시점의 파일 sha가 캐시와 같을 때만 저장.
-async function fetchBlame(paths,onStep){
-  const[o,r]=S.repo.split('/');const e=await ensureBranch();
-  const chunks=[];for(let i=0;i<paths.length;i+=10)chunks.push(paths.slice(i,i+10));
-  let done=0;
-  await pool(chunks,3,async ch=>{
-    const q='query($o:String!,$r:String!,$e:String!){repository(owner:$o,name:$r){object(expression:$e){... on Commit{'
-      +ch.map((p,i)=>'b'+i+':blame(path:'+JSON.stringify(p)+'){ranges{startingLine endingLine commit{authoredDate}}} f'+i+':file(path:'+JSON.stringify(p)+'){oid}').join(' ')+'}}}}';
-    try{
-      const j=await gql(q,{o,r,e});
-      const c=j.data&&j.data.repository&&j.data.repository.object;
-      if(c)for(let i=0;i<ch.length;i++){
-        const f=FILES.get(ch[i]),bl=c['b'+i],fo=c['f'+i];
-        if(!f||!bl||!fo||fo.oid!==f.sha)continue;
-        f.blame={sha:f.sha,ranges:bl.ranges.map(x=>[x.startingLine,x.endingLine,Date.parse(x.commit.authoredDate)])};
-        await DB.put(f);
+async function pull(){
+  let j;
+  try{j=await gh(repoPath(S.repo)+'/contents/'+FILE);}
+  catch(e){
+    if(e.status!==404)throw e;
+    await gh(repoPath(S.repo));          // 레포가 없거나 권한이 없으면 여기서 멈춘다
+    BASE=emptyDoc();SHA=null;await saveBase();return;
+  }
+  if(j.sha===SHA)return;
+  // 1MB가 넘으면 contents 응답에 내용이 없어서 blob으로 받는다
+  const raw=j.content&&j.encoding==='base64'?j.content:(await gh(repoPath(S.repo)+'/git/blobs/'+j.sha)).content;
+  const doc=parseDoc(b64ToUtf8(raw));
+  BASE=doc;SHA=j.sha;await saveBase();
+}
+async function push(){
+  for(let tries=0;PEND.length;){
+    const n=PEND.length,next=applyOps(BASE,PEND.slice(0,n));
+    if(JSON.stringify(next)!==JSON.stringify(BASE)){
+      const body={message:'할 일 변경 '+n+'건',content:utf8ToB64(docText(next))};if(SHA)body.sha=SHA;
+      try{
+        const r=await gh(repoPath(S.repo)+'/contents/'+FILE,{method:'PUT',body:JSON.stringify(body)});
+        SHA=r.content.sha;
+      }catch(e){
+        if((e.status===409||e.status===422)&&tries++<3){await new Promise(r=>setTimeout(r,400*tries));await pull();continue;}
+        throw e;
       }
-    }catch(err){}
-    done+=ch.length;if(onStep)onStep(done,paths.length);
-  });
-}
-async function sync(quiet){
-  if(syncing)return;
-  if(!ready()){showSettings();if(!quiet)toast('먼저 토큰과 레포를 입력하세요.');return;}
-  syncing=true;setSyncUI(true);
-  try{
-    status('파일 목록 확인 중');
-    const br=await ensureBranch();
-    const tree=await gh(repoPath()+'/git/trees/'+encodeURIComponent(br)+'?recursive=1');
-    const jre=fmtToRegex(S.fmt||'yyyy_MM_dd');
-    const cutoff=S.range>0?addDays(todayISO(),-S.range):null;
-    const want=new Map();
-    for(const t of tree.tree){
-      if(t.type!=='blob'||!/^(journals|pages)\/.+\.md$/i.test(t.path))continue;
-      if(cutoff&&t.path.startsWith('journals/')){const fi=fileInfo(t.path,jre);if(fi.date&&fi.date<cutoff)continue;}
-      want.set(t.path,t.sha);
+      BASE=next;await saveBase();
     }
-    const toGet=[...want].filter(([p,sha])=>!FILES.has(p)||FILES.get(p).sha!==sha);
-    const toDel=[...FILES.keys()].filter(p=>!want.has(p));
-    let done=0;
-    await pool(toGet,6,async([p,sha])=>{
-      const blob=await gh(repoPath()+'/git/blobs/'+sha);
-      const f={path:p,sha,text:b64ToUtf8(blob.content)};
-      FILES.set(p,f);await DB.put(f);
-      done++;progress(done/toGet.length);status('바뀐 파일 받는 중 '+done+'/'+toGet.length);
-    });
-    for(const p of toDel){FILES.delete(p);await DB.del(p);}
-    const needBlame=[...FILES.values()].filter(f=>!f.blame||f.blame.sha!==f.sha).map(f=>f.path);
-    if(needBlame.length){progress(0);await fetchBlame(needBlame,(d,n)=>{progress(d/n);status('수정일 받는 중 '+d+'/'+n);});}
-    S.lastSync=Date.now();saveLS();
-    rebuild();
-    if(!quiet||toGet.length||toDel.length)
-      toast(toGet.length||toDel.length?'파일 '+toGet.length+'개 받고 '+toDel.length+'개 정리했어요.':'바뀐 파일이 없어요.');
-    if(tree.truncated)toast('레포가 너무 커서 일부 파일이 빠졌어요.',true);
-  }catch(e){toast(errMsg(e),true);}
-  finally{syncing=false;setSyncUI(false);progress(0);status();}
-}
-
-async function writeFile(path,transform,message,allowCreate){
-  const br=await ensureBranch();
-  const url=repoPath()+'/contents/'+encPath(path);
-  for(let attempt=0;attempt<2;attempt++){
-    let cur='',sha;
-    try{const j=await gh(url+'?ref='+encodeURIComponent(br));cur=b64ToUtf8(j.content||'');sha=j.sha;}
-    catch(e){if(!(e.status===404&&allowCreate))throw e;}
-    const next=transform(cur);
-    if(next===cur)return;
-    const body={message,content:utf8ToB64(next),branch:br};if(sha)body.sha=sha;
-    try{
-      const res=await gh(url,{method:'PUT',body:JSON.stringify(body)});
-      const f={path,sha:res.content.sha,text:next};FILES.set(path,f);await DB.put(f);
-      rebuild();fetchBlame([path]).then(rebuild);return;
-    }catch(e){if((e.status===409||e.status===422)&&attempt===0)continue;throw e;}
+    PEND.splice(0,n);writeLS(PEND_KEY,PEND);
   }
 }
-function needSetup(){if(ready())return false;showSettings();toast('먼저 토큰과 레포를 입력하세요.');return true;}
-
-
-/* 블록 시트에서 저장 전인 변경: pend={edits:[{b,text}], news:[새 하위 블록 글자]}. 모두 b와 같은 파일. */
-const NO_PEND={edits:[],news:[],dels:[]};
-// 글자 편집 → 새 하위 블록 순으로 적용하고, 첫 줄이 바뀐 b(bb)를 돌려준다. 이후 상태/날짜 변경은 bb로.
-function applyPending(t,b,pend){
-  for(const e of pend.edits)t=setTitle(t,e.b,e.text);
-  const e=pend.edits.find(x=>x.b===b);
-  const bb=e?{...b,raw:titleLine(b.raw,e.text)}:b;
-  t=removeBlocks(t,pend.dels||[]);  // 지우는 건 b 아래쪽 줄이라 b의 줄 번호는 그대로
-  return[addChildren(t,bb,pend.news),bb];
-}
-
-async function changeMarker(b,nm,el,pend=NO_PEND){
-  if(needSetup())return;
-  const today=todayISO();
-  let repeated=false;
-  if(el)el.setAttribute('aria-busy','true');
+// 요청은 한 번에 하나씩만. 도는 중에 또 부르면 끝난 뒤 한 번 더 돈다.
+async function sync(quiet){
+  if(!ready()){if(!quiet)needSetup();return;}
+  if(busy){again=true;return;}
+  busy=true;$('#syncBtn').setAttribute('aria-busy','true');
   try{
-    await writeFile(b.page.path,t0=>{
-      const[t,bb]=applyPending(t0,b,pend);
-      if(nm==='DONE'&&b.repeat){const r=advanceRepeats(t,bb,today);if(r){repeated=true;return setMarker(r,bb,'LATER');}}
-      return setMarker(t,bb,nm);
-    },(nm||'plain')+': '+(b.title||'').slice(0,60),false);
-    toast(repeated?'다음 반복 날짜로 넘겼어요.':nm==='DONE'?'완료로 바꿨어요.':nm?'상태를 바꿨어요.':'일반 블록으로 바꿨어요.');
-  }catch(e){if(el)el.removeAttribute('aria-busy');toast(errMsg(e),true);}
+    do{
+      again=false;
+      await pull();rebuild();
+      await push();
+    }while(again||PEND.length);
+    failed='';S.lastSync=Date.now();saveLS();rebuild();
+    if(!quiet)toast('동기화했어요.');
+  }catch(e){
+    const m=errMsg(e);if(!quiet||m!==failed)toast(m,true);failed=m;rebuild();
+  }finally{busy=false;$('#syncBtn').setAttribute('aria-busy','false');status();}
 }
-async function changeDate(b,iso,pend=NO_PEND){
-  if(needSetup())return;
-  try{
-    await writeFile(b.page.path,t0=>{const[t,bb]=applyPending(t0,b,pend);return setScheduled(t,bb,iso);},(iso?'schedule '+iso:'unschedule')+': '+(b.title||'').slice(0,60),false);
-    toast(iso?krDate(iso)+'로 예정했어요.':'예정일을 없앴어요.');
-  }catch(e){toast(errMsg(e),true);}
+function commit(ops){
+  if(!ops.length)return;
+  PEND.push(...ops);writeLS(PEND_KEY,PEND);rebuild();sync(true);
 }
-async function deleteBlock(b){
-  if(needSetup())return;
-  const btn=$('#actDel');btn.disabled=true;btn.textContent='삭제하는 중';
-  try{
-    await writeFile(b.page.path,t=>removeBlocks(t,[b]),'delete: '+(b.title||'').slice(0,60),false);
-    closeSheet();toast('블록을 삭제했어요.');
-  }catch(e){toast(errMsg(e),true);}
-  finally{btn.disabled=false;}
-}
-async function saveEdits(b,pend){
-  if(needSetup())return;
-  const btn=$('#actSave');btn.disabled=true;btn.textContent='저장하는 중';
-  try{
-    const n=pend.news.length,d=pend.dels.length;
-    await writeFile(b.page.path,t=>applyPending(t,b,pend)[0],'edit: '+(b.title||'').slice(0,60)+(n?' (+'+n+')':'')+(d?' (-'+d+')':''),false);
-    closeSheet();toast(n||d?'하위 블록 '+[n?n+'개 추가':'',d?d+'개 삭제':''].filter(Boolean).join(', ')+'하고 저장했어요.':'저장했어요.');
-  }catch(e){toast(errMsg(e),true);}
-  finally{btn.textContent='저장';btn.disabled=false;}
-}
+function needSetup(){if(ready())return false;showSettings();toast('먼저 토큰과 레포를 입력하세요.',true);return true;}
+function setOp(id,patch){return{t:'set',id,patch:{...patch,edited:todayISO()}};}
 
 /* ---------- render ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -812,133 +746,113 @@ function inline(s){
 const DOW='일월화수목금토';
 function krDate(iso){const d=toDate(iso);return(d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+DOW[d.getDay()]+')';}
 function shortDate(iso){const d=toDate(iso);return(d.getMonth()+1)+'/'+d.getDate()+'('+DOW[d.getDay()]+')';}
-function pageLabel(p){return p.isJournal&&p.date?krDate(p.date):p.name;}
-const MK_LABEL={DOING:'진행 중',NOW:'NOW','IN-PROGRESS':'진행 중',LATER:'LATER',WAITING:'대기',CANCELED:'취소',CANCELLED:'취소'};
 
-function checkbox(b){
-  const cls='ck'+(b.marker==='DONE'?' done':CLOSED.has(b.marker)?' cancel':DOING.has(b.marker)?' doing':b.marker==='LATER'?' later':'');
-  return'<button type="button" class="'+cls+'" data-toggle="'+b.id+'" aria-label="'+(OPEN.has(b.marker)?'완료로 바꾸기':'LATER로 되돌리기')+'"></button>';
-}
-function dueText(b,today){
-  const out=[];
-  const one=(d,kind)=>{const c=OPEN.has(b.marker)&&d<today?'due over':d===today?'due today':'due';
-    out.push('<span class="'+c+'">'+kind+' '+(d===today?'오늘':d===addDays(today,1)?'내일':shortDate(d))+(b.repeat?' ↻':'')+'</span>');};
-  if(b.deadline)one(b.deadline,'마감');
-  if(b.scheduled)one(b.scheduled,'예정');
-  return out.join('');
-}
-function rowHTML(b,today,showPage){
-  let h='<div class="row">'+(b.marker?checkbox(b):'<span class="dot"></span>');
-  h+='<button type="button" class="bt'+(b.marker&&CLOSED.has(b.marker)?' isdone':'')+'" data-open="'+b.id+'">';
-  if(b.parent&&b.parent.title)h+='<span class="crumb">'+esc(b.parent.title)+'</span>';
+function rowHTML(b,today){
+  const cls='ck'+(b.status==='DONE'?' done':b.status==='LATER'?' later':'');
+  let h='<div class="row">'+(b.status?'<button type="button" class="'+cls+'" data-toggle="'+esc(b.id)+'" aria-label="'+(b.status==='DONE'?'LATER로 되돌리기':'완료로 바꾸기')+'"></button>':'<span class="dot"></span>');
+  h+='<button type="button" class="bt'+(b.status==='DONE'?' isdone':'')+'" data-open="'+esc(b.id)+'">';
+  if(b.parent)h+='<span class="crumb">'+esc(b.parent.title)+'</span>';
   h+='<span>';
-  if(b.marker&&MK_LABEL[b.marker])h+='<span class="mk">'+MK_LABEL[b.marker]+'</span>';
+  if(OPEN.has(b.status))h+='<span class="mk">'+b.status+'</span>';
   if(b.pri)h+='<span class="pri">'+b.pri+'</span>';
-  h+='<span class="tt">'+(b.title?inline(b.title):'')+'</span></span>';
-  const ex=b.extra.filter(l=>l.trim()).slice(0,2);
-  if(ex.length)h+='<span class="ex">'+ex.map(inline).join('\n')+'</span>';
+  h+='<span class="tt">'+inline(b.title)+'</span></span>';
   const meta=[];
-  if(showPage)meta.push('<span>'+esc(pageLabel(b.page))+'</span>');
-  const dt=dueText(b,today);if(dt)meta.push(dt);
+  if(b.due){const c=b.due===today?'due today':b.due<today&&OPEN.has(b.status)?'due over':'due';
+    meta.push('<span class="'+c+'">예정 '+(b.due===today?'오늘':b.due===addDays(today,1)?'내일':shortDate(b.due))+(b.repeat?' ↻ '+repeatLabel(b.repeat):'')+'</span>');}
+  if(b.done)meta.push('<span>완료 '+shortDate(b.done)+'</span>');
+  const k=(b.task.kids||[]).length;if(k)meta.push('<span>하위 '+k+'</span>');
   if(meta.length)h+='<span class="meta">'+meta.join('')+'</span>';
   return h+'</button></div>';
 }
 
 const pr=b=>b.pri?b.pri.charCodeAt(0):90;
 const nullLast=(a,b)=>a===b?0:!a?1:!b?-1:a<b?-1:1;
-const recentDesc=(a,b)=>{const x=a.page.date||'',y=b.page.date||'';return x===y?0:x<y?1:-1;};
+const recentDesc=(a,b)=>{const x=a.created||'',y=b.created||'';return x===y?0:x<y?1:-1;};
 const SORTS={
-  due:(a,b)=>nullLast(a.due,b.due)||pr(a)-pr(b)||recentDesc(a,b)||a.line-b.line,
-  recent:(a,b)=>recentDesc(a,b)||(a.page===b.page?a.line-b.line:a.page.name.localeCompare(b.page.name,'ko')),
-  pri:(a,b)=>pr(a)-pr(b)||nullLast(a.due,b.due)||recentDesc(a,b),
-  page:(a,b)=>a.page===b.page?a.line-b.line:a.page.isJournal!==b.page.isJournal?(a.page.isJournal?-1:1):a.page.isJournal?recentDesc(a,b):a.page.name.localeCompare(b.page.name,'ko')
+  due:(a,b)=>nullLast(a.due,b.due)||pr(a)-pr(b)||recentDesc(a,b)||a.order-b.order,
+  recent:(a,b)=>recentDesc(a,b)||a.order-b.order,
+  edited:(a,b)=>nullLast(b.edited,a.edited)||a.order-b.order,
+  pri:(a,b)=>pr(a)-pr(b)||nullLast(a.due,b.due)||recentDesc(a,b)||a.order-b.order
 };
 function groupOf(b,mode,today){
   if(mode==='due'){
     if(!b.due)return[6,'날짜 없음'];
-    if(b.due<today)return OPEN.has(b.marker)?[0,'기한 지남','over']:[5,'지난 날짜'];
+    if(b.due<today)return OPEN.has(b.status)?[0,'기한 지남','over']:[5,'지난 날짜'];
     if(b.due===today)return[1,'오늘'];
     if(b.due===addDays(today,1))return[2,'내일'];
     if(b.due<=addDays(today,7))return[3,'7일 안에'];
     return[4,'그 뒤'];
   }
-  if(mode==='status'){
-    const o={DOING:0,NOW:0,'IN-PROGRESS':0,TODO:1,LATER:2,WAITING:3,DONE:4,CANCELED:5,CANCELLED:5};
-    const k=b.marker?o[b.marker]:6;return[k,['NOW','할 일','LATER','대기','완료','취소','일반 블록'][k]];
-  }
-  if(mode==='page')return[null,pageLabel(b.page)];
+  if(mode==='status')return{NOW:[0,'NOW'],LATER:[1,'LATER'],DONE:[2,'DONE']}[b.status]||[3,'메모'];
+  if(mode==='created')return[null,b.created?krDate(b.created):'날짜 없음'];
   return[0,''];
 }
 
 function renderTabs(){
-  const today=todayISO();
-  let h='';
-  for(const t of S.tabs){
-    const n=runQuery(t.q).length;
-    const sel=!TMP&&VIEW==='list'&&t.id===S.cur;
-    h+='<button type="button" class="tab" role="tab" data-tab="'+t.id+'" aria-selected="'+sel+'">'+esc(t.n)+'<span class="n">'+(n>999?'999+':n)+'</span></button>';
+  let h='';const ct=curTab();
+  for(const t of DOC.tabs){
+    const n=runQuery(t.q).length,sel=!TMP&&VIEW==='list'&&t===ct;
+    h+='<button type="button" class="tab" role="tab" data-tab="'+esc(t.id)+'" aria-selected="'+sel+'">'+esc(t.n)+'<span class="n">'+(n>999?'999+':n)+'</span></button>';
   }
   if(TMP)h+='<button type="button" class="tab" role="tab" aria-selected="true">검색</button>';
   h+='<button type="button" class="tab add" id="addTab" aria-label="새 탭 만들기">+</button>';
-  $('#tabbar').innerHTML=h;
+  if($('#tabbar').dataset.h===h)return;
+  $('#tabbar').innerHTML=h;$('#tabbar').dataset.h=h;
   const s=$('#tabbar [aria-selected="true"]');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 
 function renderList(){
-  const today=todayISO();
-  const aq=activeQuery();
-  const qh=$('#qhead');
+  const today=todayISO(),aq=activeQuery(),qh=$('#qhead');
   if(TMP){
     if(!qh.querySelector('#tmpQ')){
-      qh.innerHTML='<input type="search" id="tmpQ" placeholder="쿼리 입력, 예: [[프로젝트]] is:open" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="linkbtn" id="tmpSave">탭으로 저장</button><button type="button" class="linkbtn" id="tmpClose">닫기</button>';
+      qh.innerHTML='<input type="search" id="tmpQ" placeholder="쿼리 입력, 예: #업무 is:open" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="linkbtn" id="tmpSave">탭으로 저장</button><button type="button" class="linkbtn" id="tmpClose">닫기</button>';
       $('#tmpQ').value=TMP.q;
       $('#tmpQ').oninput=e=>{TMP.q=e.target.value;clearTimeout(deb);deb=setTimeout(()=>{LIMIT=150;renderList();},200);};
       $('#tmpSave').onclick=()=>openTabEditor(null,TMP.q);
       $('#tmpClose').onclick=()=>{TMP=null;renderAll();};
     }
   }else if(aq){
-    qh.innerHTML='<code>'+esc(aq.q)+'</code><button type="button" class="linkbtn" data-edit="'+aq.id+'">편집</button>';
+    qh.innerHTML='<code>'+esc(aq.q)+'</code><button type="button" class="linkbtn" data-edit="'+esc(aq.id)+'">편집</button>';
   }else qh.innerHTML='';
 
   const list=$('#list');
   if(!aq){
-    list.innerHTML='<div class="empty">'+(ready()?'아직 탭이 없어요. 원하는 할 일 목록을 쿼리로 만들어 탭에 넣으세요.':'설정에서 GitHub를 연결한 뒤 쿼리로 탭을 만드세요.')+'<br><button type="button" class="primary" id="firstTab">첫 탭 만들기</button></div>';
+    list.innerHTML='<div class="empty">'+(ready()?'아직 탭이 없어요. 보고 싶은 할 일 목록을 쿼리로 만들어 탭에 넣으세요.':'설정에서 GitHub를 연결한 뒤 쿼리로 탭을 만드세요.')+'<br><button type="button" class="primary" id="firstTab">첫 탭 만들기</button></div>';
     return;
   }
   if(!aq.q.trim()){list.innerHTML='<p class="empty">쿼리를 입력하면 결과가 여기에 보여요.</p>';return;}
-  const hits=runQuery(aq.q).sort(SORTS[aq.sort||'due']);
-  if(!hits.length){list.innerHTML='<p class="empty">'+(FILES.size?'조건에 맞는 블록이 없어요.':'동기화하면 결과가 여기에 보여요.')+'</p>';return;}
-  const mode=aq.group||'none';
-  const shown=hits.slice(0,LIMIT);
-  const showPage=mode!=='page';
+  const hits=runQuery(aq.q).sort(SORTS[aq.sort]||SORTS.due);
+  if(!hits.length){list.innerHTML='<p class="empty">조건에 맞는 할 일이 없어요.</p>';return;}
+  const mode=aq.group||'none',shown=hits.slice(0,LIMIT);
   let html='';
-  if(mode==='none'){html=shown.map(b=>rowHTML(b,today,showPage)).join('');}
+  if(mode==='none')html=shown.map(b=>rowHTML(b,today)).join('');
   else{
-    const gs=new Map();
-    shown.forEach((b,i)=>{const[k,label,cls]=groupOf(b,mode,today);const key=label;
-      if(!gs.has(key))gs.set(key,{k:k===null?i:k,label,cls,items:[]});gs.get(key).items.push(b);});
-    const total=new Map();hits.forEach(b=>{const l=groupOf(b,mode,today)[1];total.set(l,(total.get(l)||0)+1);});
-    html=[...gs.values()].sort((a,b)=>a.k-b.k).map(g=>'<section class="grp"><h2 class="'+(g.cls||'')+'">'+esc(g.label)+'<span>'+total.get(g.label)+'</span></h2>'+g.items.map(b=>rowHTML(b,today,showPage)).join('')+'</section>').join('');
+    const gs=new Map(),total=new Map();
+    hits.forEach((b,i)=>{const[k,label,cls]=groupOf(b,mode,today);total.set(label,(total.get(label)||0)+1);
+      if(i>=LIMIT)return;
+      if(!gs.has(label))gs.set(label,{k:k===null?i:k,label,cls,items:[]});gs.get(label).items.push(b);});
+    html=[...gs.values()].sort((a,b)=>a.k-b.k).map(g=>'<section class="grp"><h2 class="'+(g.cls||'')+'">'+esc(g.label)+'<span>'+total.get(g.label)+'</span></h2>'+g.items.map(b=>rowHTML(b,today)).join('')+'</section>').join('');
   }
   if(hits.length>LIMIT)html+='<button type="button" class="ghost more" id="moreBtn">'+(hits.length-LIMIT)+'개 더 보기</button>';
   list.innerHTML=html;
 }
-
 function renderAll(){renderTabs();if(VIEW==='list')renderList();status();}
 
 /* ---------- chrome ---------- */
 function ago(ts){if(!ts)return'아직 동기화 안 함';const s=(Date.now()-ts)/1000;
   if(s<60)return'방금 동기화';if(s<3600)return Math.floor(s/60)+'분 전 동기화';
   if(s<86400)return Math.floor(s/3600)+'시간 전 동기화';return Math.floor(s/86400)+'일 전 동기화';}
-function status(msg){$('#status').textContent=msg||(ready()?'파일 '+FILES.size.toLocaleString()+'개, '+ago(S.lastSync):'');}
-function progress(r){$('#barI').style.width=(r*100)+'%';}
-function setSyncUI(on){$('#syncBtn').setAttribute('aria-busy',on?'true':'false');}
+function status(){
+  const p=PEND.length;
+  $('#status').textContent=!ready()?'':p?(busy?'변경 '+p+'건 저장하는 중':'변경 '+p+'건이 아직 GitHub에 저장되지 않았어요. 연결되면 저장해요.'):ago(S.lastSync);
+}
 let toastT,deb;
 function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className=err?'err':'',err?4500:2200);}
-
 function showList(){VIEW='list';$('#v-list').hidden=false;$('#v-settings').hidden=true;$('#fab').hidden=false;LIMIT=150;renderAll();window.scrollTo(0,0);}
 function showSettings(){VIEW='settings';TMP=null;$('#v-list').hidden=true;$('#v-settings').hidden=false;$('#fab').hidden=true;
-  $('#sToken').value=S.token;$('#sRepo').value=S.repo;$('#sBranch').value=S.branch;$('#sFmt').value=S.fmt;$('#sRange').value=S.range||0;
+  $('#sToken').value=S.token||legacy().token||'';$('#sRepo').value=S.repo;
+  $('#impBox').hidden=!legacy().repo;$('#impGo').hidden=true;$('#impFind').hidden=false;
+  $('#impMsg').textContent=DOC.imported?krDate(DOC.imported)+'에 가져왔어요. 다시 가져와도 같은 할 일은 겹치지 않지만, 그 뒤 지운 것은 다시 들어와요.':'이 브라우저에 남은 옛 연결로 '+(legacy().repo||'')+'에서 읽어요. 원본은 바꾸지 않아요.';
   renderTabs();window.scrollTo(0,0);}
 
 /* sheets */
@@ -947,91 +861,69 @@ function sheet(id){
   closeSheet();lastFocus=document.activeElement;
   openSheet=$(id);openSheet.hidden=false;$('#scrim').hidden=false;document.body.classList.add('locked');
 }
-function closeSheet(){if(!openSheet)return;openSheet.hidden=true;$('#scrim').hidden=true;document.body.classList.remove('locked');openSheet=null;if(lastFocus&&lastFocus.focus)lastFocus.focus();}
-function resolveDay(k){const t=todayISO();return k==='today'?t:k==='tomorrow'?addDays(t,1):k==='nextmon'?nextMonday(t):k;}
+function closeSheet(){if(!openSheet)return;openSheet.hidden=true;$('#scrim').hidden=true;document.body.classList.remove('locked');openSheet=null;if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+function resolveDay(k){const t=todayISO();return k==='today'?t:k==='tomorrow'?addDays(t,1):k==='nextmon'?nextMonday(t):k||null;}
 function pressOne(wrap,btn){wrap.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));}
 
 /* quick add */
-let addDate='',addMarker='NOW';
+let addDate='',addStatus='NOW',addRepeat='';
 function tabDefaults(){
   const aq=activeQuery();if(!aq)return{tags:[],date:''};
   const g=parseQuery(aq.q)[0]||[];
-  const tags=g.filter(t=>t.key==='ref'&&!t.neg).map(t=>t.raw);
-  const due=g.find(t=>t.key==='due'&&!t.neg);
-  const date=due&&(due.val==='today'||due.val==='오늘')?'today':due&&(due.val==='tomorrow'||due.val==='내일')?'tomorrow':'';
-  return{tags,date};
+  const due=g.find(t=>t.key==='due'&&!t.neg),d=due&&due.val;
+  return{tags:g.filter(t=>t.key==='tag'&&!t.neg).map(t=>t.raw),date:d==='today'||d==='오늘'?'today':d==='tomorrow'||d==='내일'?'tomorrow':''};
 }
-function tagText(x){return/[\s,#\[\]]/.test(x)?'#[['+x+']]':'#'+x;}
 function openAdd(){
   const d=tabDefaults();
-  addDate=d.date;addMarker='NOW';
+  addDate=d.date;addStatus='NOW';addRepeat='';
   pressOne($('#addMarker'),$('#addMarker [data-m="NOW"]'));
   pressOne($('#addDate'),$('#addDate [data-d="'+addDate+'"]'));$('#addPickLbl').textContent='날짜 선택';
+  pressOne($('#addRepeat'),$('#addRepeat [data-r=""]'));
   $('#tagWrap').hidden=!d.tags.length;$('#tagLbl').textContent=d.tags.map(tagText).join(' ')+' 붙이기';$('#tagWrap').dataset.tags=JSON.stringify(d.tags);
-  $('#addKids').innerHTML='';
   sheet('#shAdd');setTimeout(()=>$('#cap').focus(),50);
 }
-async function doAdd(){
+function doAdd(){
   if(needSetup())return;
   const lines=$('#cap').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!lines.length){$('#cap').focus();return;}
   const tags=!$('#tagWrap').hidden&&$('#addTags').checked?JSON.parse($('#tagWrap').dataset.tags||'[]'):[];
-  const sched=addDate?resolveDay(addDate):null;
-  const items=lines.map(l=>{
-    let c=addMarker&&!MARKER_RE.test(l)?addMarker+' '+l:l;
-    const low=c.toLowerCase();
-    for(const t of tags){if(!low.includes('#'+t.toLowerCase())&&!low.includes('[['+t.toLowerCase()+']]'))c+=' '+tagText(t);}
-    return c;
+  const today=todayISO(),due=resolveDay(addDate);
+  const kids=[...document.querySelectorAll('#addKids textarea')].map(el=>el.value).filter(v=>v.trim()).map(v=>makeTask(v,{},today));
+  const tasks=lines.map((l,i)=>{
+    const has=extractTags(l);
+    for(const t of tags)if(!has.has(t.toLowerCase()))l+=' '+tagText(t);
+    return makeTask(l,{status:addStatus,due,repeat:addRepeat,kids:i===lines.length-1?kids:[]},today);
   });
-  const kids=[...document.querySelectorAll('#addKids textarea')].map(el=>el.value).filter(v=>v.trim());
-  const btn=$('#addBtn');btn.disabled=true;btn.textContent='추가하는 중';
-  const today=todayISO();
-  try{
-    await writeFile(journalPath(today),t=>{
-      t=items.reduce((acc,c)=>appendBlock(acc,c,sched),t);
-      if(!kids.length)return t;
-      // 하위 블록은 방금 붙인 마지막 블록 아래에
-      const raw='- '+items[items.length-1];
-      return addChildren(t,{line:splitEol(t)[0].lastIndexOf(raw),raw},kids);
-    },'journal '+today+': add '+items.length+(kids.length?' (+'+kids.length+')':''),true);
-    $('#cap').value='';$('#addKids').innerHTML='';closeSheet();
-    toast(items.length+'개를 추가했어요.'+(kids.length?' 하위 블록 '+kids.length+'개도 넣었어요.':''));
-  }catch(e){toast(errMsg(e),true);}
-  finally{btn.disabled=false;btn.textContent='추가';}
+  $('#cap').value='';$('#addKids').innerHTML='';closeSheet();
+  commit([{t:'add',parent:null,tasks}]);
+  toast(tasks.length+'개를 추가했어요.'+(kids.length?' 하위 항목 '+kids.length+'개도 넣었어요.':''));
 }
 
-/* block actions */
-let actBlock=null;
-function editText(b){return b.first.replace(MARKER_RE,'').trim();}
-function kidsOf(b){
-  const r=IDX.byPath.get(b.page.path);if(!r)return[];
-  const bs=r.blocks,out=[];
-  for(let j=bs.indexOf(b)+1;j<bs.length&&bs[j].level>b.level;j++)if(!bs[j].propsOnly)out.push(bs[j]);
-  return out;
-}
-function actPending(){
-  const edits=[],news=[],gone=new Set();
+/* item actions */
+let actId=null;
+function kidsOf(b){const out=[];for(let j=b.order+1;j<ITEMS.length&&ITEMS[j].level>b.level;j++)out.push(ITEMS[j]);return out;}
+function actOps(){
+  const ops=[],news=[],gone=new Set(),today=todayISO();
   document.querySelectorAll('#actEdit textarea').forEach(el=>{
-    if(el.dataset.new){if(el.value.trim())news.push(el.value);return;}
-    const b=IDX.byId.get(+el.dataset.bid);if(!b)return;
-    if(el.closest('.gone')){gone.add(b);return;}
-    if(el.value.replace(/\s*[\r\n]+\s*/g,' ').trim()!==editText(b))edits.push({b,text:el.value});
+    if(el.dataset.new){if(el.value.trim())news.push(makeTask(el.value,{},today));return;}
+    const id=el.dataset.bid;
+    if(el.closest('.gone')){gone.add(id);return;}
+    const v=oneLine(el.value);if(v&&v!==el.dataset.orig)ops.push(setOp(id,{text:v}));
   });
-  // 부모도 지워지면 하위는 부모와 함께 지워지므로 뺀다
-  const dels=[...gone].filter(b=>{for(let p=b.parent;p;p=p.parent)if(gone.has(p))return false;return true;});
-  return{edits,news,dels};
+  gone.forEach(id=>ops.push({t:'del',id}));
+  if(news.length)ops.push({t:'add',parent:actId,tasks:news});
+  return ops;
 }
-function dirty(p){return p.edits.length+p.news.length+p.dels.length>0;}
 const XBTN='<button type="button" class="xbtn" data-del="1" aria-label="삭제">✕</button>';
 function addKidRow(box=$('#kids')){
   const d=document.createElement('div');d.className='erow';d.dataset.depth='1';
-  d.innerHTML='<textarea class="etext" rows="1" data-new="1" aria-label="새 하위 블록" placeholder="새 하위 블록 (LATER로 시작하면 할 일)" enterkeyhint="next"></textarea>'+XBTN;
+  d.innerHTML='<textarea class="etext" rows="1" data-new="1" aria-label="새 하위 항목" placeholder="새 하위 항목 (LATER로 시작하면 할 일)" enterkeyhint="next"></textarea>'+XBTN;
   box.appendChild(d);const ta=d.querySelector('textarea');grow(ta);ta.focus();
 }
-// ✕: 새 줄은 바로 없애고, 기존 블록은 하위 블록까지 '삭제 예정'으로 표시(다시 누르면 되살림). 저장할 때 반영.
+// ✕: 새 줄은 바로 없애고, 기존 항목은 하위까지 '삭제 예정'으로 표시(다시 누르면 되살림). 저장할 때 반영.
 function toggleDel(btn){
   const row=btn.closest('.erow');
-  if(row.querySelector('[data-new]')){row.remove();}
+  if(row.querySelector('[data-new]'))row.remove();
   else{
     const on=!row.classList.contains('gone'),dp=+row.dataset.depth;
     const mark=(r,top)=>{r.classList.toggle('gone',on);r.querySelector('textarea').disabled=on;
@@ -1039,114 +931,184 @@ function toggleDel(btn){
     mark(row,true);
     for(let r=row.nextElementSibling;r&&+r.dataset.depth>dp;r=r.nextElementSibling)if(!r.querySelector('[data-new]'))mark(r,false);
   }
-  $('#actSave').disabled=!dirty(actPending());
+  $('#actSave').disabled=!actOps().length;
 }
 function grow(el){el.style.height='auto';el.style.height=el.scrollHeight+2+'px';}
 function openAct(id){
-  const b=IDX.byId.get(id);if(!b)return;actBlock=b;
-  const kids=kidsOf(b);
+  const b=BYID.get(id);if(!b)return;actId=id;
   const row=(x,depth)=>'<div class="erow" data-depth="'+depth+'" style="padding-left:'+(Math.max(0,depth-1)*20)+'px">'
-    +'<textarea class="etext'+(depth?'':' main')+'" rows="1" data-bid="'+x.id+'" aria-label="'+(depth?'하위 블록':'블록 내용')+'" enterkeyhint="done"></textarea>'
-    +(depth&&x.marker?'<span class="mk">'+esc(x.marker)+'</span>':'')+(depth?XBTN:'')+'</div>';
-  $('#actEdit').innerHTML=row(b,0)+'<div class="sub" id="actSub"></div>'+'<label class="lb">하위 블록</label><div class="kids" id="kids">'+kids.map(k=>row(k,k.level-b.level)).join('')+'</div>'
-    +'<button type="button" class="linkbtn" id="addKid">+ 하위 블록</button>';
-  $('#actEdit').querySelectorAll('textarea').forEach(el=>{el.value=editText(IDX.byId.get(+el.dataset.bid));});
+    +'<textarea class="etext'+(depth?'':' main')+'" rows="1" data-bid="'+esc(x.id)+'" aria-label="'+(depth?'하위 항목':'내용')+'" enterkeyhint="done"></textarea>'
+    +(depth&&x.status?'<span class="mk">'+x.status+'</span>':'')+(depth?XBTN:'')+'</div>';
+  $('#actEdit').innerHTML=row(b,0)+'<div class="sub" id="actSub"></div><label class="lb">하위 항목</label><div class="kids" id="kids">'+kidsOf(b).map(k=>row(k,k.level-b.level)).join('')+'</div>'
+    +'<button type="button" class="linkbtn" id="addKid">+ 하위 항목</button>';
+  $('#actEdit').querySelectorAll('textarea').forEach(el=>{el.value=el.dataset.orig=BYID.get(el.dataset.bid).text;});
   $('#actSave').disabled=true;
-  const del=$('#actDel');del.dataset.armed='';del.textContent='이 블록 삭제';
-  const sub=[pageLabel(b.page)];if(b.scheduled)sub.push('예정 '+shortDate(b.scheduled)+(b.repeat?' ↻':''));if(b.deadline)sub.push('마감 '+shortDate(b.deadline));
+  const del=$('#actDel');del.dataset.armed='';del.textContent='이 항목 삭제';
+  const sub=[];if(b.created)sub.push(shortDate(b.created)+' 만듦');if(b.due)sub.push('예정 '+shortDate(b.due)+(b.repeat?' ↻ '+repeatLabel(b.repeat):''));if(b.done)sub.push('완료 '+shortDate(b.done));
   $('#actSub').textContent=sub.join(', ');
-  const cur=DOING.has(b.marker)?'NOW':b.marker==='TODO'?'LATER':(b.marker||'');
-  pressOne($('#actMarker'),$('#actMarker [data-m="'+cur+'"]'));
-  $('#actPick').value=b.scheduled||'';
+  pressOne($('#actMarker'),$('#actMarker [data-m="'+(b.status||'')+'"]'));
+  const rm=(b.repeat||'').match(REPEAT_RE);
+  pressOne($('#actRepeat'),!rm?$('#actRepeat [data-r=""]'):rm[2]==='1'?$('#actRepeat [data-r="++1'+rm[3]+'"]'):null);
+  $('#actPick').value=b.due||'';
   sheet('#shAct');
   $('#actEdit').querySelectorAll('textarea').forEach(grow);
 }
+// 시트에서 고친 글자와 하위 항목도 같이 저장한다
+function actApply(patch,msg){
+  const ops=actOps();if(patch)ops.push(setOp(actId,patch));
+  closeSheet();commit(ops);toast(msg);
+}
+function statusMsg(p,s){return s==='DONE'&&p.status==='LATER'?krDate(p.due)+'로 넘겼어요.':s==='DONE'?'완료로 바꿨어요.':s?s+'로 바꿨어요.':'메모로 바꿨어요.';}
+function changeStatus(b,s,inSheet){
+  const p=statusPatch(b.task,s,todayISO()),m=statusMsg(p,s);
+  if(inSheet)actApply(p,m);else{commit([setOp(b.id,p)]);toast(m);}
+}
+function changeDate(iso){actApply(iso?{due:iso}:{due:null,repeat:null},iso?krDate(iso)+'로 예정했어요.':'예정일을 없앴어요.');}
 
 /* tab editor */
 let editId=null;
-const SNIPS=['is:now','is:later','is:open','due:today','due:overdue','due:+7d','due:none','edited:7d','#태그','[[페이지]]','in:journal','from:7d','pri:a','OR','-#태그'];
+const SNIPS=['is:now','is:later','is:open','is:done','due:today','due:overdue','due:+7d','due:none','done:7d','#태그','from:7d','pri:a','OR','-#태그'];
 function openTabEditor(id,q){
-  editId=id;const t=id?S.tabs.find(x=>x.id===id):null;
+  editId=id;const t=id?DOC.tabs.find(x=>x.id===id):null;
   $('#tabH').textContent=t?'탭 편집':'새 탭';
   $('#tName').value=t?t.n:'';$('#tQuery').value=t?t.q:(q||'');
   $('#tSort').value=t?t.sort||'due':'due';$('#tGroup').value=t?t.group||'none':'none';
-  $('#tDel').hidden=!t;$('#tOrder').style.visibility=t&&S.tabs.length>1?'visible':'hidden';
+  $('#tDel').hidden=!t;$('#tOrder').style.visibility=t&&DOC.tabs.length>1?'visible':'hidden';
   $('#snip').innerHTML=SNIPS.map(s=>'<button type="button" data-snip="'+esc(s)+'">'+esc(s)+'</button>').join('');
   tabPreview();sheet('#shTab');
 }
 function tabPreview(){
-  const q=$('#tQuery').value.trim();const p=$('#tPrev');
+  const q=$('#tQuery').value.trim(),p=$('#tPrev');
   if(!q){p.textContent='쿼리를 입력하면 몇 개가 맞는지 바로 보여요.';p.className='preview';return;}
   const n=runQuery(q).length;p.textContent='지금 '+n.toLocaleString()+'개가 맞아요.';p.className='preview'+(n?'':' bad');
 }
 function saveTab(){
   const n=$('#tName').value.trim(),q=$('#tQuery').value.trim();
   if(!n||!q){toast('이름과 쿼리를 모두 적어 주세요.',true);return;}
-  const data={n,q,sort:$('#tSort').value,group:$('#tGroup').value};
-  if(editId){Object.assign(S.tabs.find(x=>x.id===editId),data);}
-  else{const id='t'+Date.now().toString(36);S.tabs.push({id,...data});S.cur=id;}
-  TMP=null;saveLS();closeSheet();showList();
+  const tab={id:editId||'t'+newId(),n,q,sort:$('#tSort').value,group:$('#tGroup').value};
+  S.cur=tab.id;TMP=null;saveLS();closeSheet();commit([{t:'tab',tab}]);showList();
 }
 function moveTab(d){
-  const i=S.tabs.findIndex(x=>x.id===editId),j=i+d;if(i<0||j<0||j>=S.tabs.length)return;
-  [S.tabs[i],S.tabs[j]]=[S.tabs[j],S.tabs[i]];saveLS();renderTabs();
+  const ids=DOC.tabs.map(x=>x.id),i=ids.indexOf(editId),j=i+d;if(i<0||j<0||j>=ids.length)return;
+  [ids[i],ids[j]]=[ids[j],ids[i]];commit([{t:'taborder',ids}]);
 }
 
-/* query help (shared) */
+/* ---------- Logseq에서 가져오기 ---------- */
+// 옛 버전이 이 브라우저에 남긴 연결 정보와 파일 캐시를 읽는다. Logseq 레포에는 GET만 보낸다.
+function legacy(){return readLS('lqtodo.v1',{});}
+let FOUND=null;
+async function findLogseq(){
+  const L=legacy(),btn=$('#impFind'),msg=$('#impMsg');btn.disabled=true;
+  let note='';
+  try{
+    const db=await openDB('lqtodo','files',{keyPath:'path'});
+    const files=new Map((await dbReq(db,'files','readonly',s=>s.getAll())||[]).map(f=>[f.path,f]));
+    if(db)db.close();
+    const today=todayISO(),jre=fmtToRegex(L.fmt||'yyyy_MM_dd');
+    try{
+      msg.textContent='파일 목록 확인 중';
+      const base=repoPath(L.repo),br=L.branch||(await gh(base,{},L.token)).default_branch;
+      const tree=await gh(base+'/git/trees/'+encodeURIComponent(br)+'?recursive=1',{},L.token);
+      const cut=L.range>0?addDays(today,-L.range):null;
+      const want=tree.tree.filter(t=>{
+        if(t.type!=='blob'||!/^(journals|pages)\/.+\.md$/i.test(t.path))return false;
+        const d=lsFileInfo(t.path,jre).date;return!(cut&&d&&d<cut);
+      });
+      const keep=new Set(want.map(t=>t.path));for(const p of[...files.keys()])if(!keep.has(p))files.delete(p);
+      const get=want.filter(t=>!files.has(t.path)||files.get(t.path).sha!==t.sha);let n=0;
+      await pool(get,6,async t=>{const b=await gh(base+'/git/blobs/'+t.sha,{},L.token);files.set(t.path,{path:t.path,text:b64ToUtf8(b.content)});msg.textContent='파일 받는 중 '+(++n)+'/'+get.length;});
+      if(tree.truncated)note=' 레포가 커서 일부 파일이 빠졌어요.';
+    }catch(e){
+      if(!files.size)throw e;
+      note=' 최신본은 받지 못해서('+errMsg(e)+') 이 기기에 남은 파일로 찾았어요.';
+    }
+    const tasks=[...files.values()].sort((a,b)=>a.path<b.path?-1:1).flatMap(f=>lsImport(f.path,f.text,jre,today));
+    const fresh=tasks.filter(t=>!findTask(DOC.tasks,t.id)),tabs=(L.tabs||[]).map(lsTab);
+    FOUND={t:'import',tasks:fresh,tabs,on:today};
+    msg.textContent='새로 가져올 미완료 할 일 '+fresh.length+'개와 옛 탭 '+tabs.length+'개를 찾았어요.'+note;
+    $('#impGo').hidden=!(fresh.length||tabs.length);btn.hidden=!$('#impGo').hidden;
+  }catch(e){msg.textContent=errMsg(e);}
+  finally{btn.disabled=false;}
+}
+
+/* query help */
 const HELP=[
-  ['단어','본문에 그 단어가 있는 블록. 여러 개면 모두 포함'],
-  ['[[페이지]] #태그','참조한 블록, 그 하위 블록, 그 페이지 안의 블록'],
-  ['is:now is:later','NOW 블록, LATER 블록'],
+  ['단어','그 단어가 있는 것. 여러 개면 모두 포함'],
+  ['#태그','태그가 있는 것과 그 하위 항목. 띄어쓰기가 있으면 #[[내 태그]]'],
+  ['is:now is:later','NOW, LATER'],
   ['is:open','NOW와 LATER 모두'],
-  ['is:done is:task','완료, 상태가 있는 모든 블록'],
-  ['is:repeat','반복 일정이 있는 블록'],
-  ['marker:now,later','적은 상태 중 하나'],
-  ['due:today due:tomorrow','예정일이나 마감일이 그날'],
-  ['due:overdue','기한이 지난 열린 할 일'],
+  ['is:done is:task','완료, 상태가 있는 모든 것'],
+  ['is:note','상태가 없는 메모'],
+  ['is:repeat','반복하는 것'],
+  ['due:today due:tomorrow','예정일이 그날'],
+  ['due:overdue','기한이 지난 할 일'],
   ['due:+7d due:week','오늘부터 7일 안에'],
   ['due:any due:none','날짜가 있는 것, 없는 것'],
-  ['due:2026-10-02','특정 날짜'],
-  ['edited:7d edited:today','그 기간에 마지막으로 고친 블록(GitHub 커밋 시각 기준)'],
-  ['in:journal in:page','저널만, 일반 페이지만'],
-  ['page:이름','페이지 이름에 포함'],
-  ['from:7d to:today','저널 날짜 범위'],
-  ['pri:a','우선순위'],
+  ['due:2027-01-02','특정 날짜'],
+  ['done:today done:7d','그 기간에 완료한 것'],
+  ['edited:7d','그 기간에 마지막으로 고친 것'],
+  ['created:today','그날 만든 것'],
+  ['from:7d to:today','만든 날짜 범위'],
+  ['pri:a','우선순위. 내용에 [#A]처럼 적어요'],
   ['-#보류','앞에 -를 붙이면 제외'],
   ['A OR B','둘 중 하나라도 맞으면. OR는 대문자']
 ];
-$('#helpDl').innerHTML=HELP.map(([a,b])=>'<dt>'+a.split(' ').map(x=>'<code>'+esc(x)+'</code>').join(' ')+'</dt><dd>'+b+'</dd>').join('');
+$('#helpDl').innerHTML=HELP.map(([a,b])=>'<dt>'+a.split(a==='A OR B'?/$^/:' ').map(x=>'<code>'+esc(x)+'</code>').join(' ')+'</dt><dd>'+esc(b)+'</dd>').join('');
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.close!==undefined){closeSheet();return;}
-  if(t.dataset.tab){
-    if(VIEW==='list'&&!TMP&&S.cur===t.dataset.tab){openTabEditor(t.dataset.tab);return;}
-    S.cur=t.dataset.tab;TMP=null;saveLS();showList();return;
+  const D=t.dataset;
+  if(D.close!==undefined){closeSheet();return;}
+  if(D.tab){
+    if(VIEW==='list'&&!TMP&&curTab()&&curTab().id===D.tab){openTabEditor(D.tab);return;}
+    S.cur=D.tab;TMP=null;saveLS();showList();return;
   }
-  if(t.id==='addTab'||t.id==='firstTab'){if(needSetup())return;openTabEditor(null,'');return;}
-  if(t.dataset.edit){openTabEditor(t.dataset.edit);return;}
-  if(t.dataset.toggle){const b=IDX.byId.get(+t.dataset.toggle);if(b)changeMarker(b,OPEN.has(b.marker)?'DONE':'LATER',t);return;}
-  if(t.dataset.open){openAct(+t.dataset.open);return;}
+  if(t.id==='addTab'||t.id==='firstTab'){if(!needSetup())openTabEditor(null,'');return;}
+  if(D.edit){openTabEditor(D.edit);return;}
+  if(D.toggle){const b=BYID.get(D.toggle);if(b)changeStatus(b,OPEN.has(b.status)?'DONE':'LATER');return;}
+  if(D.open){openAct(D.open);return;}
   if(t.id==='addKid'){addKidRow();return;}
   if(t.id==='addKidQ'){addKidRow($('#addKids'));return;}
-  if(t.dataset.del){toggleDel(t);return;}
+  if(D.del){toggleDel(t);return;}
   if(t.id==='moreBtn'){LIMIT+=200;renderList();return;}
-  if(t.dataset.snip){const i=$('#tQuery');i.value=(i.value.trim()+' '+t.dataset.snip).trim();tabPreview();i.focus();return;}
-  if(t.closest('#addMarker')&&t.dataset.m!==undefined){addMarker=t.dataset.m;pressOne($('#addMarker'),t);return;}
-  if(t.closest('#addDate')&&t.dataset.d!==undefined){addDate=t.dataset.d;pressOne($('#addDate'),t);$('#addPickLbl').textContent='날짜 선택';return;}
-  if(t.closest('#actMarker')&&t.dataset.m!==undefined&&actBlock){const b=actBlock,pd=actPending();closeSheet();changeMarker(b,t.dataset.m||null,null,pd);return;}
-  if(t.closest('#actDate')&&t.dataset.d&&actBlock){const b=actBlock,pd=actPending();closeSheet();changeDate(b,t.dataset.d==='none'?null:resolveDay(t.dataset.d),pd);return;}
+  if(D.snip){const i=$('#tQuery');i.value=(i.value.trim()+' '+D.snip).trim();tabPreview();i.focus();return;}
+  if(t.closest('#addMarker')){addStatus=D.m;pressOne($('#addMarker'),t);return;}
+  if(t.closest('#addDate')&&D.d!==undefined){
+    addDate=D.d;pressOne($('#addDate'),t);$('#addPickLbl').textContent='날짜 선택';
+    if(!addDate){addRepeat='';pressOne($('#addRepeat'),$('#addRepeat [data-r=""]'));}
+    return;
+  }
+  if(t.closest('#addRepeat')){
+    addRepeat=D.r;pressOne($('#addRepeat'),t);
+    if(addRepeat&&!addDate){addDate='today';pressOne($('#addDate'),$('#addDate [data-d="today"]'));}
+    return;
+  }
+  const b=BYID.get(actId);
+  if(t.closest('#actMarker')){if(b)changeStatus(b,D.m||null,true);return;}
+  if(t.closest('#actDate')&&D.d){changeDate(D.d==='none'?null:resolveDay(D.d));return;}
+  if(t.closest('#actRepeat')&&b){
+    if(D.r)actApply({repeat:D.r,due:b.due||todayISO()},repeatLabel(D.r)+' 반복해요.');else actApply({repeat:null},'반복을 없앴어요.');
+  }
 });
 $('#scrim').onclick=closeSheet;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeSheet();return;}
+  // PC 단축키: N 추가, / 검색. 한글 입력 상태에서도 되게 자판 위치로 본다
+  if(openSheet||VIEW!=='list'||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(e.code==='KeyN'){e.preventDefault();openAdd();}
+  else if(e.code==='Slash'){e.preventDefault();$('#searchBtn').click();}
+});
 $('#addPick').onchange=e=>{if(!e.target.value)return;addDate=e.target.value;pressOne($('#addDate'),$('#addPickLbl'));$('#addPickLbl').textContent=shortDate(addDate);};
-$('#actPick').onchange=e=>{if(!e.target.value||!actBlock)return;const b=actBlock,pd=actPending();closeSheet();changeDate(b,e.target.value,pd);};
-$('#actEdit').addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return;grow(e.target);$('#actSave').disabled=!dirty(actPending());});
-// Enter: 새 하위 블록 줄에서는 한 줄 더, 나머지는 입력 끝내기(블록이 쪼개지지 않게 줄바꿈은 막음)
+$('#actPick').onchange=e=>{if(e.target.value&&openSheet)changeDate(e.target.value);};
+// PC에서는 입력칸을 눌러도 달력이 열리지 않아서 직접 연다
+document.querySelectorAll('.pick input').forEach(i=>i.addEventListener('click',()=>{try{i.showPicker();}catch(e){}}));
+$('#actEdit').addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return;grow(e.target);$('#actSave').disabled=!actOps().length;});
+// Enter: 새 하위 항목 줄에서는 한 줄 더, 나머지는 입력 끝내기
 function kidEnter(e){
   if(e.target.tagName!=='TEXTAREA'||e.key!=='Enter'||e.isComposing)return;
   e.preventDefault();
+  if((e.ctrlKey||e.metaKey)&&openSheet){const s=openSheet.id==='shAdd'?$('#addBtn'):$('#actSave');s.click();return;}
   if(e.target.dataset.new&&e.target.value.trim())addKidRow(e.target.closest('.kids'));else e.target.blur();
 }
 $('#actEdit').addEventListener('keydown',kidEnter);
@@ -1154,15 +1116,14 @@ $('#addKids').addEventListener('keydown',kidEnter);
 $('#addKids').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);});
 // 두 번 눌러야 삭제. 첫 번째는 무엇이 지워지는지 알려 주기만 한다.
 $('#actDel').onclick=()=>{
-  const b=actBlock,btn=$('#actDel');if(!b)return;
+  const b=BYID.get(actId),btn=$('#actDel');if(!b){closeSheet();return;}
   if(!btn.dataset.armed){
     const n=kidsOf(b).length;btn.dataset.armed='1';
-    btn.textContent='한 번 더 누르면 '+(n?'하위 블록 '+n+'개와 함께 ':'')+'삭제돼요';return;
+    btn.textContent='한 번 더 누르면 '+(n?'하위 항목 '+n+'개와 함께 ':'')+'삭제돼요';return;
   }
-  deleteBlock(b);
+  closeSheet();commit([{t:'del',id:b.id}]);toast('삭제했어요.');
 };
-$('#actSave').onclick=()=>{const pd=actPending();if(actBlock&&dirty(pd))saveEdits(actBlock,pd);};
-$('#actPage').onclick=()=>{if(!actBlock)return;const p=actBlock.page;closeSheet();$('#qhead').innerHTML='';TMP={q:'page:"'+p.lname+'"',sort:'page',group:'none'};VIEW='list';showList();};
+$('#actSave').onclick=()=>actApply(null,'저장했어요.');
 $('#fab').onclick=openAdd;
 $('#addBtn').onclick=doAdd;
 $('#cap').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();doAdd();}});
@@ -1170,38 +1131,53 @@ $('#tQuery').oninput=()=>{clearTimeout(deb);deb=setTimeout(tabPreview,200);};
 $('#tSave').onclick=saveTab;
 $('#tLeft').onclick=()=>moveTab(-1);
 $('#tRight').onclick=()=>moveTab(1);
-$('#tDel').onclick=()=>{if(!confirm('이 탭을 삭제할까요? 노트는 그대로 남아요.'))return;
-  S.tabs=S.tabs.filter(x=>x.id!==editId);if(S.cur===editId)S.cur=S.tabs[0]?S.tabs[0].id:null;saveLS();closeSheet();showList();};
-$('#searchBtn').onclick=()=>{$('#qhead').innerHTML='';TMP={q:'',sort:'recent',group:'page'};showList();setTimeout(()=>{const i=$('#tmpQ');if(i)i.focus();},50);};
+$('#tDel').onclick=()=>{if(!confirm('이 탭을 삭제할까요? 다른 기기에서도 사라져요. 할 일은 그대로 남아요.'))return;
+  closeSheet();commit([{t:'tabdel',id:editId}]);showList();};
+$('#searchBtn').onclick=()=>{$('#qhead').innerHTML='';TMP={q:'',sort:'recent',group:'none'};showList();setTimeout(()=>{const i=$('#tmpQ');if(i)i.focus();},50);};
 $('#syncBtn').onclick=()=>sync(false);
 $('#gearBtn').onclick=()=>VIEW==='settings'?showList():showSettings();
-$('#saveS').onclick=()=>{
-  const fmt=$('#sFmt').value.trim()||'yyyy_MM_dd';
+$('#saveS').onclick=async()=>{
+  const token=$('#sToken').value.trim();
   const repo=$('#sRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
-  const repoChanged=S.repo!==repo||S.branch!==$('#sBranch').value.trim();
-  const fmtChanged=S.fmt!==fmt;
-  S.token=$('#sToken').value.trim();S.repo=repo;S.branch=$('#sBranch').value.trim();S.fmt=fmt;
-  S.range=Math.max(0,parseInt($('#sRange').value,10)||0);BRANCH=S.branch;saveLS();
-  if(!ready()){toast('토큰과 "아이디/레포이름"을 모두 입력하세요.',true);return;}
-  const go=()=>{if(fmtChanged)rebuild();showList();sync(false);};
-  if(repoChanged){FILES.clear();S.lastSync=0;saveLS();DB.clear().then(()=>{rebuild();go();});}else go();
+  if(!token||!/^[^\/\s]+\/[^\/\s]+$/.test(repo)){toast('토큰과 "아이디/레포이름"을 모두 입력하세요.',true);return;}
+  if(repo.toLowerCase()===(legacy().repo||'').toLowerCase()){toast('Logseq 레포예요. 할 일 전용 레포를 새로 만들어 입력하세요.',true);return;}
+  if(busy){toast('저장하는 중이에요. 잠시 뒤 다시 눌러 주세요.',true);return;}
+  const btn=$('#saveS');btn.disabled=true;
+  try{
+    const info=await gh(repoPath(repo),{},token);
+    if(busy)throw new Error('저장하는 중이에요. 잠시 뒤 다시 눌러 주세요.');
+    if(!info.private&&!confirm('공개 레포예요. 할 일을 누구나 볼 수 있어요. 그래도 쓸까요?'))return;
+    if(S.repo&&S.repo!==repo){
+      if(PEND.length&&!confirm('저장하지 못한 변경 '+PEND.length+'건이 있어요. 레포를 바꾸면 사라져요. 바꿀까요?'))return;
+      PEND=[];writeLS(PEND_KEY,PEND);
+    }
+    if(S.repo!==repo){BASE=emptyDoc();SHA=null;S.lastSync=0;await saveBase();}
+    S.token=token;S.repo=repo;saveLS();rebuild();
+    if(legacy().repo&&!DOC.imported){await sync(true);if(!failed){showSettings();toast('연결했어요. 아래에서 옛 할 일을 가져올 수 있어요.');$('#impBox').scrollIntoView({block:'center'});}}
+    else{showList();sync(false);}
+  }catch(e){toast(errMsg(e),true);}
+  finally{btn.disabled=false;}
 };
-$('#clearCache').onclick=async()=>{if(!confirm('받은 파일을 모두 지울까요? 다음 동기화 때 다시 받아요.'))return;
-  FILES.clear();S.lastSync=0;saveLS();await DB.clear();rebuild();toast('받은 파일을 지웠어요.');};
-$('#clearAll').onclick=async()=>{if(!confirm('토큰, 탭, 설정, 받은 파일을 모두 지울까요?'))return;
-  FILES.clear();await DB.clear();try{localStorage.removeItem(LS_KEY);}catch(e){}
-  S=Object.assign({},BLANK,{tabs:[]});BRANCH='';rebuild();showSettings();toast('모두 지웠어요.');};
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible')return;
-  if(ready()&&Date.now()-S.lastSync>120000)sync(true);else renderAll();
-});
+$('#impFind').onclick=()=>{if(!needSetup())findLogseq();};
+$('#impGo').onclick=()=>{if(!FOUND)return;const n=FOUND.tasks.length;commit([FOUND]);FOUND=null;showList();toast('할 일 '+n+'개를 가져왔어요.');};
+$('#impForget').onclick=()=>{if(!confirm('이 브라우저에 남은 Logseq 토큰과 파일을 지울까요? GitHub의 원본은 그대로예요.'))return;
+  try{localStorage.removeItem('lqtodo.v1');}catch(e){}indexedDB.deleteDatabase('lqtodo');$('#impBox').hidden=true;toast('Logseq 연결 정보를 지웠어요.');};
+$('#clearAll').onclick=async()=>{
+  if(busy){toast('저장하는 중이에요. 잠시 뒤 다시 눌러 주세요.',true);return;}
+  if(!confirm((PEND.length?'저장하지 못한 변경 '+PEND.length+'건도 사라져요. ':'')+'이 기기에서 연결을 끊을까요? GitHub의 할 일은 그대로예요.'))return;
+  PEND=[];BASE=emptyDoc();SHA=null;S={...BLANK};await saveBase();
+  try{localStorage.removeItem(LS_KEY);localStorage.removeItem(PEND_KEY);}catch(e){}
+  rebuild();showSettings();toast('연결을 끊었어요.');};
+const wake=()=>{if(document.visibilityState!=='visible'||!ready())return;if(PEND.length||Date.now()-S.lastSync>30000)sync(true);else renderAll();};
+document.addEventListener('visibilitychange',wake);
+window.addEventListener('online',wake);
+setInterval(wake,60000);   // PC에 띄워 둔 화면도 다른 기기 변경을 따라오게
 
 /* ---------- boot ---------- */
 (async()=>{
-  await DB.open();
-  const all=await DB.all();
-  if(all)for(const f of all)FILES.set(f.path,f);
-  if(!curTab()&&S.tabs.length)S.cur=S.tabs[0].id;
+  CACHE=await openDB('pocket','kv');
+  const c=await dbReq(CACHE,'kv','readonly',s=>s.get('base'));
+  if(c&&c.doc){BASE=c.doc;SHA=c.sha;}
   rebuild();
   if(ready()){showList();sync(true);}else showSettings();
 })();
